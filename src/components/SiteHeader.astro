@@ -63,7 +63,7 @@ const activeLabel = navItems.find((item) => item.active)?.label ?? t("nav.home")
 
     <!-- Desktop Nav -->
     <nav aria-label={t("nav.label")} class="hidden sm:block">
-      <ul class="flex items-center gap-0.5 text-[0.8125rem]">
+      <ul class="-ml-2.5 flex items-center gap-0.5 text-[0.8125rem]">
         {
           navItems.map(({ label, href, active }, idx) => (
             <li class="flex items-center gap-0.5">
