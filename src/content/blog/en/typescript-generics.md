@@ -15,7 +15,7 @@ tags: [typescript, generics, react, interview]
 - You rarely write `<T>` yourself. TypeScript infers it from the arguments.
 :::
 
-In a recent interview I was asked "What are generics?". I use them every day, yet my answer drifted into conditional types and `infer`, and I never gave the simple definition cleanly.
+Generics are easier to use than to explain. Everyone is used to writing `useState<User>`, but when you have to answer "What are generics?" out loud, it is easy to drift into conditional types and `infer` and skip the simple definition.
 
 So this post goes in the opposite order: the 30-second answer first, the deep parts later. For a quick review, pick **TL;DR** above. For the deep dives, pick **Advanced**.
 
@@ -281,8 +281,8 @@ createFsm(["idle", "loading"], "done"); // Error: "done" is not in states
 - `T extends object` still accepts arrays and functions. Do not assume it means plain objects only.
 :::
 
-## The interview answer I will use next time
+## If someone asks "What are generics?"
 
 > A generic is a parameter for a type. A function takes values as parameters, a generic takes a type through `<T>`, so one function or component works for many types and still keeps the exact type, unlike `any`, which turns checking off. For example `useState<User | null>(null)`, or a `List<T>` component where `renderItem` knows the item is a `User`. I use one when the input type decides the output type, and add `extends` when I need to limit T. If T shows up only once, I drop the generic and write a concrete type so it stays readable.
 
-That is about 30 seconds out loud. If the interviewer wants more, that is the moment for constraints, utility types or `infer`.
+That is about 30 seconds out loud. If they want more, that is the moment for constraints, utility types or `infer`.

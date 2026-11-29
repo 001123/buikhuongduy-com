@@ -15,7 +15,7 @@ tags: [typescript, generics, react, interview]
 - Thường không cần tự ghi `<T>`, TypeScript tự suy ra từ tham số.
 :::
 
-Trong một buổi phỏng vấn gần đây, mình được hỏi "Generics là gì?". Mình biết dùng nó mỗi ngày, nhưng lúc trả lời lại nói lan sang conditional type với `infer`, còn câu định nghĩa đơn giản nhất thì nói không gọn.
+Generics dễ dùng hơn dễ giải thích. Viết `useState<User>` thì ai cũng quen, nhưng khi phải nói "Generics là gì?" thành lời, rất dễ lan sang conditional type với `infer` mà bỏ qua câu định nghĩa đơn giản nhất.
 
 Nên bài này đi theo thứ tự ngược lại: câu trả lời 30 giây trước, phần sâu để sau. Nếu bạn chỉ cần ôn nhanh, bấm **TL;DR** ở trên. Muốn đọc phần chuyên sâu thì chọn **Mở rộng**.
 
@@ -281,7 +281,7 @@ createFsm(["idle", "loading"], "done"); // Lỗi: "done" không có trong states
 - `T extends object` vẫn nhận mảng và function. Đừng nghĩ nó chỉ nhận object thường.
 :::
 
-## Câu trả lời phỏng vấn mình sẽ dùng lần sau
+## Nếu được hỏi "Generics là gì?"
 
 > Generic là tham số cho type. Hàm nhận giá trị qua tham số, generic nhận type qua `<T>`, nên một hàm hay component dùng được cho nhiều type mà vẫn giữ đúng thông tin type, khác với `any` là bỏ hẳn kiểm tra. Ví dụ `useState<User | null>(null)` hay một component `List<T>` mà `renderItem` biết item là `User`. Mình dùng khi type đầu vào quyết định type đầu ra, và thêm `extends` khi cần giới hạn T. Nếu T chỉ xuất hiện một lần thì mình bỏ generic, viết type cụ thể cho dễ đọc.
 
