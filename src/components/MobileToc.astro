@@ -1,0 +1,248 @@
+---
+import type { MarkdownHeading } from "astro";
+import ReadingModes from "./ReadingModes.astro";
+import { getLang, useTranslations } from "../i18n/ui";
+
+interface Props {
+  headings: MarkdownHeading[];
+  hasModes?: boolean;
+}
+
+const { headings, hasModes = false } = Astro.props;
+const t = useTranslations(getLang(Astro.currentLocale));
+---
+
+<div
+  class="not-prose xl:hidden"
+  data-mobile-toc-root
+  data-has-modes={String(hasModes)}
+>
+  <!-- Backdrop -->
+  <div
+    data-mobile-toc-backdrop
+    aria-hidden="true"
+    class="pointer-events-none fixed inset-0 z-40 bg-bg/50 opacity-0 backdrop-blur-[2px] transition-opacity duration-200 data-[open=true]:pointer-events-auto data-[open=true]:opacity-100 motion-reduce:transition-none"
+    data-open="false"
+  >
+  </div>
+
+  <!-- Popover / Bottom Sheet -->
+  <div
+    id="mobile-toc-panel"
+    role="dialog"
+    aria-label={t("blog.toc")}
+    data-mobile-toc-panel
+    data-open="false"
+    aria-hidden="true"
+    inert
+    class="fixed right-4 left-4 bottom-[calc(max(1.25rem,env(safe-area-inset-bottom))+3.5rem)] z-50 flex max-h-[min(68dvh,28rem)] flex-col rounded-2xl border border-border-strong bg-surface-elevated/95 p-4 shadow-[0_16px_48px_-12px_rgba(0,0,0,0.28)] backdrop-blur-md transition-all duration-200 data-[open=false]:pointer-events-none data-[open=false]:translate-y-2 data-[open=false]:scale-[0.98] data-[open=false]:opacity-0 data-[open=true]:pointer-events-auto data-[open=true]:translate-y-0 data-[open=true]:scale-100 data-[open=true]:opacity-100 data-[shifted=true]:bottom-[calc(max(1.25rem,env(safe-area-inset-bottom))+6.625rem)] motion-reduce:transition-none sm:left-auto sm:right-6 sm:bottom-[4.25rem] sm:w-80 sm:data-[shifted=true]:bottom-[7.375rem] dark:shadow-[0_20px_56px_-12px_rgba(0,0,0,0.8)]"
+  >
+    {
+      hasModes && (
+        <div class="shrink-0">
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <p class="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-fg-muted">
+              {t("blog.mode.label")}
+            </p>
+            <button
+              type="button"
+              data-mobile-toc-close
+              aria-label={t("viewer.close")}
+              class="-mr-1 inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-fg-muted transition-colors hover:bg-surface hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+          </div>
+          <ReadingModes compact />
+        </div>
+      )
+    }
+
+    <nav
+      aria-label={t("blog.toc")}
+      data-toc
+      class:list={[
+        "min-h-0 flex-1 overflow-y-auto no-scrollbar",
+        hasModes && "mt-3.5 border-t border-border pt-3.5",
+      ]}
+    >
+      <div class="flex items-center justify-between gap-2">
+        <p class="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-fg-muted">
+          {t("blog.toc")}
+        </p>
+        {
+          !hasModes && (
+            <button
+              type="button"
+              data-mobile-toc-close
+              aria-label={t("viewer.close")}
+              class="-mr-1 inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-fg-muted transition-colors hover:bg-surface hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+          )
+        }
+      </div>
+      <ul class="mt-3 border-l border-border">
+        {
+          headings.map((h) => (
+            <li data-toc-item={h.slug}>
+              <a
+                href={`#${h.slug}`}
+                data-toc-link={h.slug}
+                class:list={[
+                  "-ml-px block border-l-2 border-transparent py-1.5 leading-snug text-fg-muted transition-colors hover:text-fg aria-[current=location]:border-l-accent aria-[current=location]:font-medium aria-[current=location]:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                  h.depth === 3 ? "pl-6 text-xs" : "pl-3.5 text-[0.8125rem]",
+                ]}
+              >
+                {h.text}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Floating Trigger Button (stacks seamlessly above Back-to-Top) -->
+  <button
+    type="button"
+    data-mobile-toc-trigger
+    data-shifted="false"
+    aria-expanded="false"
+    aria-controls="mobile-toc-panel"
+    aria-label={t("blog.toc")}
+    title={t("blog.toc")}
+    class="fixed right-5 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-50 inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-border-strong bg-surface-elevated/90 text-fg-secondary shadow-[0_8px_24px_-8px_rgba(0,0,0,0.22)] backdrop-blur-md transition-all duration-200 hover:border-accent hover:text-accent aria-[expanded=true]:border-accent aria-[expanded=true]:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[shifted=true]:-translate-y-[3.125rem] motion-reduce:transition-none sm:right-6 sm:bottom-6 dark:shadow-[0_10px_28px_-8px_rgba(0,0,0,0.7)]"
+  >
+    <svg
+      aria-hidden="true"
+      data-icon-open
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="size-4"
+    >
+      <path d="M8 6h13" />
+      <path d="M8 12h13" />
+      <path d="M8 18h13" />
+      <path d="M3 6h.01" />
+      <path d="M3 12h.01" />
+      <path d="M3 18h.01" />
+    </svg>
+    <svg
+      aria-hidden="true"
+      data-icon-close
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="hidden size-4"
+    >
+      <path d="M18 6 6 18" />
+      <path d="m6 6 12 12" />
+    </svg>
+  </button>
+</div>
+
+<script>
+  const SHOW_AFTER_PX = 320;
+  let cleanup: (() => void) | null = null;
+
+  function initMobileToc() {
+    cleanup?.();
+    cleanup = null;
+
+    const root = document.querySelector<HTMLElement>("[data-mobile-toc-root]");
+    const trigger = root?.querySelector<HTMLButtonElement>("[data-mobile-toc-trigger]");
+    const panel = root?.querySelector<HTMLElement>("[data-mobile-toc-panel]");
+    const backdrop = root?.querySelector<HTMLElement>("[data-mobile-toc-backdrop]");
+    if (!root || !trigger || !panel || !backdrop) return;
+
+    const hasModes = root.dataset.hasModes === "true";
+    const openIcon = trigger.querySelector<SVGElement>("[data-icon-open]");
+    const closeIcon = trigger.querySelector<SVGElement>("[data-icon-close]");
+    let isOpen = false;
+
+    function syncShift() {
+      const shifted = window.scrollY > SHOW_AFTER_PX;
+      trigger!.dataset.shifted = String(shifted);
+      panel!.dataset.shifted = String(shifted);
+    }
+
+    function setOpen(next: boolean, restoreFocus = false) {
+      if (next === isOpen) return;
+      isOpen = next;
+      trigger!.setAttribute("aria-expanded", String(next));
+      panel!.dataset.open = String(next);
+      panel!.setAttribute("aria-hidden", String(!next));
+      panel!.inert = !next;
+      backdrop!.dataset.open = String(next);
+      openIcon?.classList.toggle("hidden", next);
+      closeIcon?.classList.toggle("hidden", !next);
+
+      if (next) {
+        const active = panel!.querySelector<HTMLElement>('[aria-current="location"]');
+        requestAnimationFrame(() => active?.scrollIntoView({ block: "nearest" }));
+      } else if (restoreFocus) {
+        trigger!.focus();
+      }
+    }
+
+    const onTriggerClick = () => setOpen(!isOpen);
+    const onBackdropClick = () => setOpen(false);
+    const onPanelClick = (e: MouseEvent) => {
+      if (!(e.target instanceof Element)) return;
+      if (e.target.closest("[data-mobile-toc-close]")) {
+        setOpen(false, true);
+        return;
+      }
+      if (e.target.closest("[data-toc-link], [data-mode-option]")) {
+        setOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isOpen) setOpen(false, true);
+    };
+    const onTocVisibility = (e: Event) => {
+      const count = (e as CustomEvent<{ visibleCount: number }>).detail?.visibleCount ?? 0;
+      const shouldHide = !hasModes && count < 2;
+      root.hidden = shouldHide;
+      if (shouldHide && isOpen) setOpen(false);
+    };
+
+    syncShift();
+    window.addEventListener("scroll", syncShift, { passive: true });
+    trigger.addEventListener("click", onTriggerClick);
+    backdrop.addEventListener("click", onBackdropClick);
+    panel.addEventListener("click", onPanelClick);
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("toc-visibility-change", onTocVisibility);
+
+    cleanup = () => {
+      window.removeEventListener("scroll", syncShift);
+      trigger.removeEventListener("click", onTriggerClick);
+      backdrop.removeEventListener("click", onBackdropClick);
+      panel.removeEventListener("click", onPanelClick);
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("toc-visibility-change", onTocVisibility);
+    };
+  }
+
+  document.addEventListener("astro:page-load", initMobileToc);
+  document.addEventListener("astro:before-swap", () => {
+    cleanup?.();
+    cleanup = null;
+  });
+</script>

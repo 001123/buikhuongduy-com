@@ -1,6 +1,11 @@
 ---
 import { getLang, useTranslations } from "../i18n/ui";
 
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
 const t = useTranslations(getLang(Astro.currentLocale));
 const modes = [
   { id: "tldr", label: t("blog.mode.tldr"), hint: t("blog.mode.tldrHint") },
@@ -24,7 +29,10 @@ const modes = [
           data-mode-option={m.id}
           aria-checked={m.id === "normal" ? "true" : "false"}
           title={m.hint}
-          class="cursor-pointer rounded-md border border-transparent px-2.5 py-1 font-medium text-fg-muted transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          class:list={[
+            "cursor-pointer whitespace-nowrap rounded-md border border-transparent py-1 font-medium text-fg-muted transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+            compact ? "px-2" : "px-2.5",
+          ]}
         >
           {m.label}
         </button>
@@ -40,19 +48,21 @@ const modes = [
 
   const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Slides the highlight pill under the selected option.
-  function placePill() {
-    const group = document.querySelector<HTMLElement>(".reading-modes");
-    const selected = group?.querySelector<HTMLElement>('[data-mode-option][aria-checked="true"]');
-    if (!group || !selected) return;
-    const g = group.getBoundingClientRect();
-    const b = selected.getBoundingClientRect();
-    group.style.setProperty("--pill-x", `${b.left - g.left - group.clientLeft}px`);
-    group.style.setProperty("--pill-w", `${b.width}px`);
-    if (!group.dataset.pill) {
-      group.dataset.pill = "";
-      requestAnimationFrame(() => requestAnimationFrame(() => (group.dataset.pill = "ready")));
-    }
+  // Slides the highlight pill under the selected option for every visible switcher.
+  function placePills() {
+    document.querySelectorAll<HTMLElement>(".reading-modes").forEach((group) => {
+      const selected = group.querySelector<HTMLElement>('[data-mode-option][aria-checked="true"]');
+      if (!selected) return;
+      const g = group.getBoundingClientRect();
+      const b = selected.getBoundingClientRect();
+      if (b.width === 0) return;
+      group.style.setProperty("--pill-x", `${b.left - g.left - group.clientLeft}px`);
+      group.style.setProperty("--pill-w", `${b.width}px`);
+      if (!group.dataset.pill) {
+        group.dataset.pill = "";
+        requestAnimationFrame(() => requestAnimationFrame(() => (group.dataset.pill = "ready")));
+      }
+    });
   }
 
   function fadeContent() {
@@ -73,7 +83,7 @@ const modes = [
     document.querySelectorAll<HTMLButtonElement>("[data-mode-option]").forEach((b) => {
       b.setAttribute("aria-checked", String(b.dataset.modeOption === mode));
     });
-    requestAnimationFrame(placePill);
+    requestAnimationFrame(placePills);
     const url = new URL(location.href);
     if (mode === "normal") url.searchParams.delete("mode");
     else url.searchParams.set("mode", mode);
@@ -96,8 +106,11 @@ const modes = [
         fadeContent();
       });
     });
-    const group = document.querySelector<HTMLElement>(".reading-modes");
-    if (group) new ResizeObserver(placePill).observe(group);
-    document.fonts?.ready.then(placePill);
+    const groups = document.querySelectorAll<HTMLElement>(".reading-modes");
+    if (groups.length > 0) {
+      const ro = new ResizeObserver(placePills);
+      groups.forEach((g) => ro.observe(g));
+    }
+    document.fonts?.ready.then(placePills);
   });
 </script>

@@ -13,7 +13,7 @@ const t = useTranslations(getLang(Astro.currentLocale));
 <nav
   aria-label={t("blog.toc")}
   data-toc
-  class="sticky top-20 max-h-[calc(100dvh-7rem)] overflow-y-auto no-scrollbar pr-1"
+  class="min-h-0 flex-1 overflow-y-auto no-scrollbar pr-1"
 >
   <p class="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-fg-muted">
     {t("blog.toc")}
@@ -53,33 +53,41 @@ const t = useTranslations(getLang(Astro.currentLocale));
     cleanup?.();
     cleanup = null;
 
-    const nav = document.querySelector<HTMLElement>("[data-toc]");
-    if (!nav) return;
+    const navs = Array.from(document.querySelectorAll<HTMLElement>("[data-toc]"));
+    if (navs.length === 0) return;
 
-    const items = Array.from(nav.querySelectorAll<HTMLLIElement>("[data-toc-item]")).map((li) => {
-      const slug = li.dataset.tocItem!;
-      const link = li.querySelector<HTMLAnchorElement>("[data-toc-link]")!;
-      return { li, slug, link, target: document.getElementById(slug) };
-    });
+    const navEntries = navs.map((nav) => ({
+      nav,
+      items: Array.from(nav.querySelectorAll<HTMLLIElement>("[data-toc-item]")).map((li) => {
+        const slug = li.dataset.tocItem!;
+        const link = li.querySelector<HTMLAnchorElement>("[data-toc-link]")!;
+        return { li, slug, link, target: document.getElementById(slug) };
+      }),
+    }));
 
-    let visible: typeof items = [];
+    const primaryItems = navEntries[0].items;
+    let visible: typeof primaryItems = [];
     let activeSlug = "";
     let ticking = false;
 
     function setActive(slug: string) {
       if (slug === activeSlug) return;
       activeSlug = slug;
-      for (const item of items) {
-        if (item.slug === slug) {
-          item.link.setAttribute("aria-current", "location");
-          // Keep the active TOC entry visible if the TOC itself scrolls.
-          const navRect = nav!.getBoundingClientRect();
-          const linkRect = item.link.getBoundingClientRect();
-          if (linkRect.top < navRect.top + 32 || linkRect.bottom > navRect.bottom - 16) {
-            item.link.scrollIntoView({ block: "nearest" });
+      for (const { nav, items } of navEntries) {
+        const navRect = nav.getBoundingClientRect();
+        for (const item of items) {
+          if (item.slug === slug) {
+            item.link.setAttribute("aria-current", "location");
+            // Keep the active TOC entry visible if the TOC itself scrolls.
+            if (navRect.height > 0) {
+              const linkRect = item.link.getBoundingClientRect();
+              if (linkRect.top < navRect.top + 32 || linkRect.bottom > navRect.bottom - 16) {
+                item.link.scrollIntoView({ block: "nearest" });
+              }
+            }
+          } else {
+            item.link.removeAttribute("aria-current");
           }
-        } else {
-          item.link.removeAttribute("aria-current");
         }
       }
     }
@@ -108,12 +116,18 @@ const t = useTranslations(getLang(Astro.currentLocale));
 
     function syncVisibility() {
       visible = [];
-      for (const item of items) {
-        const shown = Boolean(item.target && item.target.offsetParent !== null);
-        item.li.hidden = !shown;
-        if (shown) visible.push(item);
+      for (const item of primaryItems) {
+        if (item.target && item.target.offsetParent !== null) visible.push(item);
       }
-      nav!.hidden = visible.length < 2;
+      const visibleSlugs = new Set(visible.map((i) => i.slug));
+      const hideNav = visible.length < 2;
+      for (const { nav, items } of navEntries) {
+        for (const item of items) {
+          item.li.hidden = !visibleSlugs.has(item.slug);
+        }
+        nav.hidden = hideNav;
+      }
+      document.dispatchEvent(new CustomEvent("toc-visibility-change", { detail: { visibleCount: visible.length } }));
       updateActive();
     }
 
