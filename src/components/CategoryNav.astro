@@ -29,7 +29,7 @@ const active = "border-accent text-fg";
             aria-current={current ? undefined : "page"}
           >
             <span>{t("blog.allTopics")}</span>
-            <span class:list={["font-mono text-[0.6875rem] tabular-nums", current ? "text-fg-muted/70" : "text-accent"]}>
+            <span class:list={["font-mono text-[0.6875rem] tabular-nums", current ? "text-fg-muted" : "text-accent"]}>
               {allPosts.length}
             </span>
           </a>
@@ -46,7 +46,7 @@ const active = "border-accent text-fg";
                 <span
                   class:list={[
                     "font-mono text-[0.6875rem] tabular-nums",
-                    c.slug === current ? "text-accent" : "text-fg-muted/70",
+                    c.slug === current ? "text-accent" : "text-fg-muted",
                   ]}
                 >
                   {c.posts.length}
