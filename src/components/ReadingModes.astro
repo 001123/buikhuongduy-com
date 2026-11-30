@@ -3,9 +3,11 @@ import { getLang, useTranslations } from "../i18n/ui";
 
 interface Props {
   compact?: boolean;
+  fullWidth?: boolean;
+  showHint?: boolean;
 }
 
-const { compact = false } = Astro.props;
+const { compact = false, fullWidth = false, showHint = false } = Astro.props;
 const t = useTranslations(getLang(Astro.currentLocale));
 const modes = [
   { id: "tldr", label: t("blog.mode.tldr"), hint: t("blog.mode.tldrHint") },
@@ -14,11 +16,14 @@ const modes = [
 ] as const;
 ---
 
-<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+<div class:list={[fullWidth ? "flex flex-col" : "flex flex-wrap items-center gap-x-3 gap-y-2"]}>
   <div
     role="radiogroup"
     aria-label={t("blog.mode.label")}
-    class="reading-modes relative isolate inline-flex rounded-lg border border-border bg-surface p-1 text-xs"
+    class:list={[
+      "reading-modes relative isolate rounded-lg border border-border bg-surface p-1 text-xs",
+      fullWidth ? "grid w-full grid-cols-3" : "inline-flex",
+    ]}
   >
     <span class="mode-pill" aria-hidden="true"></span>
     {
@@ -27,11 +32,12 @@ const modes = [
           type="button"
           role="radio"
           data-mode-option={m.id}
+          data-mode-hint-text={m.hint}
           aria-checked={m.id === "normal" ? "true" : "false"}
           title={m.hint}
           class:list={[
-            "cursor-pointer whitespace-nowrap rounded-md border border-transparent py-1 font-medium text-fg-muted transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-            compact ? "px-2" : "px-2.5",
+            "cursor-pointer whitespace-nowrap rounded-md border border-transparent py-1 text-center font-medium text-fg-muted transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+            fullWidth ? "px-1.5" : compact ? "px-2" : "px-2.5",
           ]}
         >
           {m.label}
@@ -39,6 +45,13 @@ const modes = [
       ))
     }
   </div>
+  {
+    showHint && (
+      <p data-mode-hint class="mt-2 text-[0.75rem] leading-snug text-fg-muted">
+        {t("blog.mode.normalHint")}
+      </p>
+    )
+  }
 </div>
 
 <script>
@@ -80,9 +93,17 @@ const modes = [
 
   function apply(mode: string) {
     document.documentElement.dataset.readingMode = mode;
+    let activeHint = "";
     document.querySelectorAll<HTMLButtonElement>("[data-mode-option]").forEach((b) => {
-      b.setAttribute("aria-checked", String(b.dataset.modeOption === mode));
+      const isSelected = b.dataset.modeOption === mode;
+      b.setAttribute("aria-checked", String(isSelected));
+      if (isSelected && b.dataset.modeHintText) activeHint = b.dataset.modeHintText;
     });
+    if (activeHint) {
+      document.querySelectorAll<HTMLElement>("[data-mode-hint]").forEach((el) => {
+        el.textContent = activeHint;
+      });
+    }
     requestAnimationFrame(placePills);
     const url = new URL(location.href);
     if (mode === "normal") url.searchParams.delete("mode");

@@ -99,11 +99,12 @@ const hasHeaderVisual = Astro.slots.has("header-visual");
 
   <div
     class:list={[
-      "mx-auto px-5 pt-5 pb-16 sm:px-8 sm:pt-6 sm:pb-24",
+      "mx-auto pt-5 pb-16 sm:px-8 sm:pt-6 sm:pb-24",
+      article ? "px-3" : "px-5",
       hasAside
-        ? "max-w-[46rem] xl:grid xl:max-w-6xl xl:grid-cols-[14.5rem_minmax(0,46rem)] xl:gap-12"
+        ? "max-w-[50rem] xl:grid xl:max-w-6xl xl:grid-cols-[16rem_minmax(0,50rem)] xl:gap-8"
         : article
-          ? "max-w-[46rem]"
+          ? "max-w-[50rem]"
           : wide
             ? "max-w-5xl"
             : "max-w-[52rem]",
@@ -119,7 +120,13 @@ const hasHeaderVisual = Astro.slots.has("header-visual");
       )
     }
 
-    <article class="min-w-0">
+    <article
+      class:list={[
+        "min-w-0",
+        article &&
+          "rounded-2xl border border-border bg-surface-elevated px-5 py-6 shadow-[0_1px_2px_rgba(20,19,17,0.04)] sm:px-10 sm:py-9 dark:shadow-none",
+      ]}
+    >
       {
         backHref && (
           <div class="mb-6">

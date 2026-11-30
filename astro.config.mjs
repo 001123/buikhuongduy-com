@@ -34,6 +34,7 @@ import remarkDirective from 'remark-directive';
 import remarkReadingModes from './src/lib/remark-reading-modes.mjs';
 import remarkMermaid from './src/lib/remark-mermaid.mjs';
 import rehypePostImages from './src/lib/rehype-post-images.mjs';
+import rehypeTableWrap from './src/lib/rehype-table-wrap.mjs';
 
 /**
  * Published posts read straight from frontmatter: the sitemap hooks run before content collections are available.
@@ -146,7 +147,7 @@ export default defineConfig({
     },
     processor: unified({
       remarkPlugins: [remarkDirective, remarkReadingModes, remarkMermaid],
-      rehypePlugins: [[rehypePostImages, { domains: IMAGE_DOMAINS }]],
+      rehypePlugins: [[rehypePostImages, { domains: IMAGE_DOMAINS }], rehypeTableWrap],
     }),
   },
   vite: {

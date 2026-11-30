@@ -126,16 +126,110 @@ const related = await relatedPosts(post);
 
   {
     (hasModes || tocHeadings.length >= 2) && (
-      <div slot="aside" class="sticky top-20 flex max-h-[calc(100dvh-7rem)] flex-col gap-6">
+      <div
+        slot="aside"
+        class="sticky top-17 flex max-h-[calc(100dvh-6rem)] flex-col gap-4 rounded-2xl border border-border bg-surface-elevated p-4 shadow-[0_1px_2px_rgba(20,19,17,0.04)] dark:shadow-none"
+      >
         {hasModes && (
           <div class="shrink-0">
-            <p class="mb-2.5 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-fg-muted">
-              {t("blog.mode.label")}
+            <p class="mb-2.5 inline-flex items-center gap-1.5 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-fg-muted">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="size-3 text-fg-muted/80"
+              >
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+              </svg>
+              <span>{t("blog.mode.label")}</span>
             </p>
-            <ReadingModes compact />
+            <ReadingModes compact fullWidth showHint />
           </div>
         )}
-        {tocHeadings.length >= 2 && <TableOfContents headings={tocHeadings} />}
+        {tocHeadings.length >= 2 && <TableOfContents headings={tocHeadings} bordered={hasModes} />}
+        <div class="flex shrink-0 items-center justify-between gap-2 border-t border-border/80 pt-3">
+          <span class="inline-flex items-center gap-1.5 font-mono text-[0.6875rem] text-fg-muted">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="size-3 text-fg-muted/80"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 6v6l4 2" />
+            </svg>
+            <span>{readingLabel}</span>
+          </span>
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              data-aside-copy
+              data-label-idle={t("blog.copyLink")}
+              data-label-done={t("blog.copied")}
+              aria-label={t("blog.copyLink")}
+              title={t("blog.copyLink")}
+              class="inline-flex size-7 items-center justify-center rounded-lg border border-border bg-surface/60 text-fg-muted transition-colors hover:border-border-strong hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[copied=true]:border-accent/60 data-[copied=true]:bg-accent-soft data-[copied=true]:text-accent"
+            >
+              <svg
+                aria-hidden="true"
+                data-icon-copy
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="size-3.5"
+              >
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+              <svg
+                aria-hidden="true"
+                data-icon-done
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="hidden size-3.5"
+              >
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              data-aside-top
+              aria-label={t("scroll.top")}
+              title={t("scroll.top")}
+              class="inline-flex size-7 items-center justify-center rounded-lg border border-border bg-surface/60 text-fg-muted transition-colors hover:border-border-strong hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="size-3.5"
+              >
+                <path d="M12 19V5" />
+                <path d="m5 12 7-7 7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
       </div>
     )
   }
@@ -186,3 +280,64 @@ const related = await relatedPosts(post);
   {hasCode && <CodeCopy />}
   {(hasMermaid || hasImages) && <MediaViewer />}
 </SectionPage>
+
+<script>
+  let asideBound = false;
+
+  function initAsideUtilities() {
+    if (asideBound) return;
+    asideBound = true;
+
+    let copyTimer: number | undefined;
+    document.addEventListener("click", async (e) => {
+      if (!(e.target instanceof Element)) return;
+
+      const topBtn = e.target.closest<HTMLButtonElement>("[data-aside-top]");
+      if (topBtn) {
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+        return;
+      }
+
+      const copyBtn = e.target.closest<HTMLButtonElement>("[data-aside-copy]");
+      if (!copyBtn) return;
+
+      const url = new URL(location.href);
+      const mode = document.documentElement.dataset.readingMode;
+      if (document.querySelector(".reading-content") && (mode === "tldr" || mode === "advanced")) {
+        url.searchParams.set("mode", mode);
+      } else {
+        url.searchParams.delete("mode");
+      }
+
+      try {
+        await navigator.clipboard.writeText(url.href);
+      } catch {
+        return;
+      }
+
+      const iconCopy = copyBtn.querySelector<SVGElement>("[data-icon-copy]");
+      const iconDone = copyBtn.querySelector<SVGElement>("[data-icon-done]");
+      const doneLabel = copyBtn.dataset.labelDone ?? "";
+      const idleLabel = copyBtn.dataset.labelIdle ?? "";
+
+      copyBtn.dataset.copied = "true";
+      copyBtn.setAttribute("aria-label", doneLabel);
+      copyBtn.title = doneLabel;
+      iconCopy?.classList.add("hidden");
+      iconDone?.classList.remove("hidden");
+
+      clearTimeout(copyTimer);
+      copyTimer = window.setTimeout(() => {
+        delete copyBtn.dataset.copied;
+        copyBtn.setAttribute("aria-label", idleLabel);
+        copyBtn.title = idleLabel;
+        iconCopy?.classList.remove("hidden");
+        iconDone?.classList.add("hidden");
+      }, 1800);
+    });
+  }
+
+  initAsideUtilities();
+  document.addEventListener("astro:page-load", initAsideUtilities);
+</script>
