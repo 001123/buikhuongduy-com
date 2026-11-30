@@ -412,97 +412,129 @@ const { variant, class: className = "" } = Astro.props;
   {
     variant === "footer" && (
       <svg
-        viewBox="0 0 96 20"
+        viewBox="0 0 96 24"
         width="192"
-        height="40"
+        height="48"
         fill="none"
         shape-rendering="crispEdges"
-        class="h-9 w-auto sm:h-10"
+        class="h-11 w-auto sm:h-12"
       >
-        {/* Ground shelf */}
-        <rect x="2" y="18" width="90" height="1" fill="var(--border-strong)" />
-        <rect x="0" y="18" width="1" height="1" fill="var(--border)" />
-        <rect x="93" y="18" width="1" height="1" fill="var(--border)" />
+        {/* Night stars (dark mode only) */}
+        <rect x="14" y="4" width="1" height="1" fill="var(--scene-star)" class="pixel-led-pulse" />
+        <rect x="52" y="3" width="1" height="1" fill="var(--scene-star)" />
+        <rect x="84" y="5" width="1" height="1" fill="var(--scene-star)" class="pixel-led-pulse" />
 
-        {/* Pixel Mailbox on Post */}
-        <rect x="12" y="17" width="6" height="1" fill="var(--fg-muted)" />
-        <rect x="14" y="12" width="2" height="5" fill="var(--fg-muted)" />
-        <rect x="7" y="6" width="13" height="1" fill="var(--fg)" />
-        <rect x="6" y="7" width="15" height="5" fill="var(--fg)" />
-        <rect x="7" y="7" width="10" height="4" fill="var(--surface-elevated)" />
-        <rect x="18" y="7" width="2" height="4" fill="var(--surface)" />
-        {/* Tiny envelope peeking out */}
-        <rect x="20" y="8" width="3" height="2" fill="var(--surface-elevated)" />
-        <rect x="21" y="8" width="1" height="1" fill="var(--accent-vivid)" />
-        {/* Status LED on mailbox */}
-        <rect x="8" y="9" width="2" height="1" fill="var(--status-open)" class="pixel-led-pulse" />
-        {/* Raised orange mailbox flag */}
-        <g class="pixel-flag-wave">
-          <rect x="11" y="3" width="1" height="6" fill="var(--accent-vivid)" />
-          <rect x="12" y="3" width="4" height="2" fill="var(--accent-vivid)" />
-          <rect x="15" y="4" width="1" height="1" fill="var(--accent)" />
-        </g>
-        {/* Tiny coastal grass tuft */}
-        <rect x="8" y="17" width="1" height="1" fill="var(--status-open)" />
-        <rect x="9" y="16" width="1" height="2" fill="var(--status-open)" />
-        <rect x="10" y="17" width="1" height="1" fill="var(--status-open)" />
-
-        {/* Sealed Pixel Postcard / Envelope */}
-        <rect x="29" y="9" width="13" height="9" fill="var(--border-strong)" />
-        <rect x="30" y="10" width="11" height="7" fill="var(--surface-elevated)" />
-        <rect x="30" y="10" width="1" height="1" fill="var(--fg-muted)" />
-        <rect x="31" y="11" width="1" height="1" fill="var(--fg-muted)" />
-        <rect x="32" y="12" width="1" height="1" fill="var(--fg-muted)" />
-        <rect x="33" y="13" width="1" height="1" fill="var(--fg-muted)" />
-        <rect x="34" y="14" width="3" height="1" fill="var(--accent-vivid)" />
-        <rect x="37" y="13" width="1" height="1" fill="var(--fg-muted)" />
-        <rect x="38" y="12" width="1" height="1" fill="var(--fg-muted)" />
-        <rect x="39" y="11" width="1" height="1" fill="var(--fg-muted)" />
-        <rect x="40" y="10" width="1" height="1" fill="var(--fg-muted)" />
-
-        {/* Dotted Flight Trail */}
-        <rect x="46" y="15" width="1" height="1" fill="var(--border-strong)" />
-        <rect x="48" y="14" width="1" height="1" fill="var(--border-strong)" />
-        <rect x="50" y="13" width="1" height="1" fill="var(--border-strong)" />
-        <rect x="52" y="12" width="1" height="1" fill="var(--fg-muted)" />
-        <rect x="54" y="10" width="1" height="1" fill="var(--fg-muted)" />
-        <rect x="56" y="9" width="1" height="1" fill="var(--accent)" />
-
-        {/* Paper Plane */}
-        <g class="pixel-plane-glide">
-          <rect x="66" y="4" width="4" height="1" fill="var(--fg)" />
-          <rect x="63" y="5" width="6" height="1" fill="var(--fg)" />
-          <rect x="65" y="5" width="3" height="1" fill="var(--surface-elevated)" />
-          <rect x="60" y="6" width="8" height="1" fill="var(--fg)" />
-          <rect x="62" y="6" width="5" height="1" fill="var(--surface-elevated)" />
-          <rect x="59" y="7" width="8" height="1" fill="var(--fg)" />
-          <rect x="61" y="7" width="4" height="1" fill="var(--accent-vivid)" />
-          <rect x="62" y="8" width="4" height="1" fill="var(--fg)" />
-          <rect x="63" y="8" width="2" height="1" fill="var(--accent)" />
-          <rect x="63" y="9" width="2" height="1" fill="var(--fg)" />
-          <rect x="64" y="10" width="1" height="1" fill="var(--fg-muted)" />
-        </g>
-
-        {/* Coastal Pixel Seagulls */}
+        {/* Distant coastal seagull */}
         <g class="pixel-gull-1">
-          <rect x="76" y="5" width="2" height="1" fill="var(--fg-secondary)" />
-          <rect x="78" y="4" width="2" height="1" fill="var(--fg-secondary)" />
-          <rect x="80" y="5" width="1" height="1" fill="var(--fg)" />
-          <rect x="81" y="4" width="2" height="1" fill="var(--fg-secondary)" />
-          <rect x="83" y="5" width="2" height="1" fill="var(--fg-secondary)" />
-        </g>
-        <g class="pixel-gull-2">
-          <rect x="84" y="11" width="1" height="1" fill="var(--fg-muted)" />
-          <rect x="85" y="10" width="2" height="1" fill="var(--fg-muted)" />
-          <rect x="87" y="11" width="1" height="1" fill="var(--fg-secondary)" />
-          <rect x="88" y="10" width="2" height="1" fill="var(--fg-muted)" />
-          <rect x="90" y="11" width="1" height="1" fill="var(--fg-muted)" />
+          <rect x="49" y="7" width="2" height="1" fill="var(--fg-muted)" />
+          <rect x="51" y="8" width="1" height="1" fill="var(--fg-secondary)" />
+          <rect x="52" y="7" width="2" height="1" fill="var(--fg-muted)" />
         </g>
 
-        {/* Soft Pixel Cloud Puff */}
-        <rect x="75" y="13" width="4" height="1" fill="var(--surface-elevated)" />
-        <rect x="73" y="14" width="8" height="1" fill="var(--surface-elevated)" />
-        <rect x="74" y="15" width="6" height="1" fill="var(--border-strong)" />
+        {/* Left soft cloud puff */}
+        <g class="pixel-puff-sway">
+          <rect x="8" y="13" width="5" height="1" fill="var(--scene-pylon)" />
+          <rect x="6" y="14" width="2" height="1" fill="var(--scene-pylon)" />
+          <rect x="13" y="14" width="2" height="1" fill="var(--scene-pylon)" />
+          <rect x="5" y="15" width="1" height="2" fill="var(--scene-pylon)" />
+          <rect x="15" y="15" width="1" height="2" fill="var(--scene-pylon)" />
+          <rect x="6" y="17" width="9" height="1" fill="var(--scene-pylon)" />
+          <rect x="8" y="14" width="5" height="1" fill="var(--scene-cloud)" />
+          <rect x="6" y="15" width="9" height="1" fill="var(--scene-cloud)" />
+          <rect x="6" y="16" width="9" height="1" fill="var(--scene-cloud-shade)" />
+        </g>
+
+        {/* Mid-low subtle cloud wisp */}
+        <rect x="48" y="18" width="4" height="1" fill="var(--scene-cloud-shade)" />
+        <rect x="46" y="19" width="8" height="1" fill="var(--scene-island)" />
+
+        {/* Right soft cloud puff */}
+        <g class="pixel-puff-sway">
+          <rect x="81" y="14" width="4" height="1" fill="var(--scene-pylon)" />
+          <rect x="79" y="15" width="2" height="1" fill="var(--scene-pylon)" />
+          <rect x="85" y="15" width="2" height="1" fill="var(--scene-pylon)" />
+          <rect x="78" y="16" width="1" height="1" fill="var(--scene-pylon)" />
+          <rect x="87" y="16" width="1" height="1" fill="var(--scene-pylon)" />
+          <rect x="79" y="17" width="8" height="1" fill="var(--scene-pylon)" />
+          <rect x="81" y="15" width="4" height="1" fill="var(--scene-cloud)" />
+          <rect x="79" y="16" width="8" height="1" fill="var(--scene-cloud)" />
+        </g>
+
+        {/* Main Pixel Hot Air Balloon (Orange & Cream Striped) */}
+        <g class="pixel-balloon-float">
+          {/* Envelope outline */}
+          <rect x="30" y="3" width="5" height="1" fill="var(--fg)" />
+          <rect x="28" y="4" width="2" height="1" fill="var(--fg)" />
+          <rect x="35" y="4" width="2" height="1" fill="var(--fg)" />
+          <rect x="27" y="5" width="1" height="1" fill="var(--fg)" />
+          <rect x="37" y="5" width="1" height="1" fill="var(--fg)" />
+          <rect x="26" y="6" width="1" height="4" fill="var(--fg)" />
+          <rect x="38" y="6" width="1" height="4" fill="var(--fg)" />
+          <rect x="27" y="10" width="1" height="2" fill="var(--fg)" />
+          <rect x="37" y="10" width="1" height="2" fill="var(--fg)" />
+          <rect x="28" y="12" width="1" height="1" fill="var(--fg)" />
+          <rect x="36" y="12" width="1" height="1" fill="var(--fg)" />
+          <rect x="29" y="13" width="1" height="1" fill="var(--fg)" />
+          <rect x="35" y="13" width="1" height="1" fill="var(--fg)" />
+          <rect x="30" y="14" width="5" height="1" fill="var(--fg)" />
+
+          {/* Envelope striped fill */}
+          <rect x="30" y="4" width="5" height="1" fill="var(--accent-vivid)" />
+          <rect x="28" y="5" width="9" height="1" fill="var(--accent-vivid)" />
+          <rect x="27" y="6" width="11" height="4" fill="var(--accent-vivid)" />
+          <rect x="28" y="10" width="9" height="2" fill="var(--accent-vivid)" />
+          <rect x="29" y="12" width="7" height="1" fill="var(--accent-vivid)" />
+          <rect x="30" y="13" width="5" height="1" fill="var(--accent-vivid)" />
+
+          {/* Center light panel + golden stripe */}
+          <rect x="31" y="4" width="3" height="10" fill="var(--surface-elevated)" />
+          <rect x="32" y="4" width="1" height="10" fill="var(--scene-celestial)" />
+
+          {/* Subtle right shading + left highlight */}
+          <rect x="36" y="6" width="2" height="4" fill="var(--accent)" />
+          <rect x="35" y="10" width="2" height="2" fill="var(--accent)" />
+          <rect x="28" y="6" width="1" height="2" fill="var(--surface-elevated)" />
+
+          {/* Ropes */}
+          <rect x="30" y="15" width="1" height="3" fill="var(--fg-muted)" />
+          <rect x="34" y="15" width="1" height="3" fill="var(--fg-muted)" />
+
+          {/* Flickering burner flame */}
+          <g class="pixel-flame-flicker">
+            <rect x="31" y="15" width="3" height="1" fill="var(--accent-vivid)" />
+            <rect x="32" y="15" width="1" height="2" fill="var(--scene-celestial)" />
+          </g>
+
+          {/* Wicker basket */}
+          <rect x="30" y="18" width="5" height="1" fill="var(--fg)" />
+          <rect x="30" y="19" width="1" height="2" fill="var(--fg)" />
+          <rect x="34" y="19" width="1" height="2" fill="var(--fg)" />
+          <rect x="30" y="21" width="5" height="1" fill="var(--fg)" />
+          <rect x="31" y="19" width="3" height="2" fill="var(--scene-trunk)" />
+          <rect x="32" y="19" width="1" height="1" fill="var(--scene-sand)" />
+        </g>
+
+        {/* Distant Smaller Hot Air Balloon (Coastal Teal) */}
+        <g class="pixel-balloon-float-slow">
+          <rect x="65" y="6" width="3" height="1" fill="var(--fg-secondary)" />
+          <rect x="64" y="7" width="1" height="1" fill="var(--fg-secondary)" />
+          <rect x="68" y="7" width="1" height="1" fill="var(--fg-secondary)" />
+          <rect x="63" y="8" width="1" height="2" fill="var(--fg-secondary)" />
+          <rect x="69" y="8" width="1" height="2" fill="var(--fg-secondary)" />
+          <rect x="64" y="10" width="1" height="1" fill="var(--fg-secondary)" />
+          <rect x="68" y="10" width="1" height="1" fill="var(--fg-secondary)" />
+          <rect x="65" y="11" width="3" height="1" fill="var(--fg-secondary)" />
+
+          <rect x="65" y="7" width="3" height="1" fill="var(--scene-sea-mid)" />
+          <rect x="64" y="8" width="5" height="2" fill="var(--scene-sea-mid)" />
+          <rect x="65" y="10" width="3" height="1" fill="var(--scene-sea-near)" />
+          <rect x="66" y="7" width="1" height="4" fill="var(--surface-elevated)" />
+
+          {/* Ropes & mini basket */}
+          <rect x="65" y="12" width="1" height="2" fill="var(--fg-muted)" />
+          <rect x="67" y="12" width="1" height="2" fill="var(--fg-muted)" />
+          <rect x="65" y="14" width="3" height="2" fill="var(--scene-trunk)" />
+        </g>
       </svg>
     )
   }

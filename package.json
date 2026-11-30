@@ -6,7 +6,7 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "dev": "astro dev",
+    "dev": "portless run astro dev --host",
     "build": "astro build && node scripts/indexnow.mjs state",
     "preview": "astro preview",
     "astro": "astro",
