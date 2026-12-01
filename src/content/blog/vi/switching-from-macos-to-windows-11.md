@@ -1,7 +1,7 @@
 ---
 title: "Từ macOS sang Windows 11: ghi chú dựng lại máy code"
 seoTitle: "Chuyển từ macOS sang Windows 11 để code"
-description: "Mình bán chiếc Mac M4 Pro và chuyển sang mini PC chạy Windows 11. Đây là cách mình dựng lại máy code: PowerShell 7, chia việc cho winget, Scoop và mise, code trong WSL2, sửa PATH, cấu hình Git, và build iOS khi không còn Mac."
+description: "Đang có sẵn một mini PC, mình muốn thử làm việc trên Windows 11 sau thời gian dài dùng macOS. Đây là cách mình dựng lại máy code: PowerShell 7, chia việc cho winget, Scoop và mise, code trong WSL2, sửa PATH, cấu hình Git, và build iOS không cần Mac."
 pubDate: 2026-12-01T22:00:00+07:00
 tags: [windows, wsl, tooling, macos]
 ---
@@ -12,10 +12,10 @@ tags: [windows, wsl, tooling, macos]
 - Thay Homebrew bằng hai công cụ: **winget** cho app có giao diện hoặc cần Admin, **Scoop** cho tool dòng lệnh.
 - Runtime theo project (Node, Bun) để **mise** lo, thay cho nvm. Riêng pnpm trên Windows cài bằng script chính thức.
 - Code chính nằm trong **WSL2 Ubuntu**, ở `~/code` chứ không ở `/mnt/c`.
-- Không có Mac vẫn ra được bản iOS: Simple OTP build iOS trên **GitHub Actions**, Android build ngay trên máy.
+- Không cần Mac vẫn ra được bản iOS: Simple OTP build iOS trên **GitHub Actions**, Android build ngay trên máy.
 :::
 
-Cuối tháng 11, mình bán chiếc Mac M4 Pro. Máy làm việc bây giờ là một mini PC: AMD Ryzen 7 8745HS (iGPU 780M), 64GB RAM, SSD 512GB, chạy Windows 11.
+Mình dùng macOS đã lâu. Đang có sẵn một mini PC để không, nên mình muốn thử trải nghiệm Windows cho việc code hằng ngày. Máy là AMD Ryzen 7 8745HS (iGPU 780M), 64GB RAM, SSD 512GB, chạy Windows 11.
 
 Mình làm FE và Fullstack, nên cần một máy code được Node, Docker, Android, và vẫn ship được app iOS. Bài này là ghi chú những gì mình đã cài và cấu hình, theo đúng thứ tự mình làm. Phần lớn công cụ trong bài đều miễn phí.
 
@@ -228,13 +228,13 @@ PowerToys (miễn phí) giúp giữ lại khá nhiều thói quen: Keyboard Mana
 
 Vài việc hệ thống mình làm thêm: bật Device Encryption và lưu recovery key ra chỗ khác ngoài máy, tắt quảng cáo và gợi ý ở Start, cài driver chipset và GPU từ trang của AMD để iGPU 780M chạy ổn định.
 
-## Không còn Mac thì build iOS thế nào?
+## Trên Windows thì build iOS thế nào?
 
 Mình có app [Simple OTP](https://apps.apple.com/us/app/simple-otp/id6816673973) đang có trên App Store. Mà Xcode chỉ chạy trên macOS.
 
 Phần build iOS của Simple OTP đã chạy trên GitHub Actions từ trước, runner macOS lo việc build và đẩy lên. Mình test trên iPhone thật qua Expo Go hoặc TestFlight. Bản Android thì build ngay trên máy bằng Android Studio, 64GB RAM chạy emulator thoải mái.
 
-Nếu bạn cũng định bỏ Mac mà vẫn làm app iOS, nên dựng CI build iOS trước khi bán máy.
+Nếu bạn cũng muốn code trên Windows mà vẫn làm app iOS, dựng CI build iOS trước là đỡ phụ thuộc vào máy Mac.
 
 ## Kết
 

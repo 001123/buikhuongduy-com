@@ -1,7 +1,7 @@
 ---
 title: "From macOS to Windows 11: notes on rebuilding my dev machine"
 seoTitle: "Switching from macOS to Windows 11 for development"
-description: "I sold my M4 Pro Mac and moved to a Windows 11 mini PC. This is how I rebuilt my dev setup: PowerShell 7, splitting work between winget, Scoop and mise, coding in WSL2, fixing PATH, configuring Git, and shipping iOS without a Mac."
+description: "I had a spare mini PC and wanted to try working on Windows 11 after years on macOS. This is how I rebuilt my dev setup: PowerShell 7, splitting work between winget, Scoop and mise, coding in WSL2, fixing PATH, configuring Git, and shipping iOS without a Mac."
 pubDate: 2026-12-01T22:00:00+07:00
 tags: [windows, wsl, tooling, macos]
 ---
@@ -15,7 +15,7 @@ tags: [windows, wsl, tooling, macos]
 - iOS still ships without a Mac: Simple OTP builds for iOS on **GitHub Actions**, and Android builds locally.
 :::
 
-At the end of November I sold my M4 Pro Mac. My work machine is now a mini PC: AMD Ryzen 7 8745HS (Radeon 780M iGPU), 64GB RAM, 512GB SSD, running Windows 11.
+I have used macOS for a long time. I also had a mini PC sitting idle, so I wanted to see what day-to-day coding on Windows is like. The machine has an AMD Ryzen 7 8745HS (Radeon 780M iGPU), 64GB RAM and a 512GB SSD, running Windows 11.
 
 I do front-end and full-stack work, so I need Node, Docker and Android on the machine, and I still have to ship an iOS app. These are my notes on what I installed and configured, in the order I did it. Almost everything here is free.
 
@@ -228,13 +228,13 @@ PowerToys (free) covers a lot of Mac habits: Keyboard Manager for remapping keys
 
 A few system chores I did as well: turned on Device Encryption and stored the recovery key somewhere other than this machine, turned off ads and suggestions in Start, and installed chipset and GPU drivers from AMD so the 780M iGPU runs reliably.
 
-## Building iOS without a Mac
+## Building iOS from Windows
 
 My app [Simple OTP](https://apps.apple.com/us/app/simple-otp/id6816673973) is on the App Store, and Xcode only runs on macOS.
 
 The iOS build for Simple OTP already ran on GitHub Actions, so a macOS runner does the build and upload. I test on a real iPhone with Expo Go or TestFlight. Android builds locally in Android Studio, and 64GB of RAM runs the emulator comfortably.
 
-If you plan to leave the Mac and still ship iOS, set up the CI build before you sell the machine.
+If you want to code on Windows and still ship iOS, set up the iOS build in CI first so you do not depend on a Mac.
 
 ## Wrapping up
 
