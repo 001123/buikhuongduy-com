@@ -1,7 +1,7 @@
 ---
 title: "Từ macOS sang Windows 11: ghi chú dựng lại máy code"
 seoTitle: "Chuyển từ macOS sang Windows 11 để code"
-description: "Đang có sẵn một mini PC, mình muốn thử làm việc trên Windows 11 sau thời gian dài dùng macOS. Đây là cách mình dựng lại máy code: PowerShell 7, chia việc cho winget, Scoop và mise, code trong WSL2, sửa PATH, cấu hình Git, và build iOS không cần Mac."
+description: "Đang có sẵn một mini PC, mình muốn thử chuyển từ macOS sang làm việc trên Windows 11. Đây là cách mình dựng lại máy code: PowerShell 7, chia việc cho winget, Scoop và mise, code trong WSL2, sửa PATH, cấu hình Git, và build iOS không cần Mac."
 pubDate: 2026-12-01T22:00:00+07:00
 tags: [windows, wsl, tooling, macos]
 ---
@@ -15,7 +15,7 @@ tags: [windows, wsl, tooling, macos]
 - Không cần Mac vẫn ra được bản iOS: Simple OTP build iOS trên **GitHub Actions**, Android build ngay trên máy.
 :::
 
-Mình dùng macOS đã lâu. Đang có sẵn một mini PC để không, nên mình muốn thử trải nghiệm Windows cho việc code hằng ngày. Máy là AMD Ryzen 7 8745HS (iGPU 780M), 64GB RAM, SSD 512GB, chạy Windows 11.
+Trước giờ mình code trên macOS. Đang có sẵn một mini PC để không, nên mình muốn thử trải nghiệm Windows cho việc code hằng ngày. Máy là AMD Ryzen 7 8745HS (iGPU 780M), 64GB RAM, SSD 512GB, chạy Windows 11.
 
 Mình làm FE và Fullstack, nên cần một máy code được Node, Docker, Android, và vẫn ship được app iOS. Bài này là ghi chú những gì mình đã cài và cấu hình, theo đúng thứ tự mình làm. Phần lớn công cụ trong bài đều miễn phí.
 

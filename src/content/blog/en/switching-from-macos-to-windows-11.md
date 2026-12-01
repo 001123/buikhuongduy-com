@@ -1,7 +1,7 @@
 ---
 title: "From macOS to Windows 11: notes on rebuilding my dev machine"
 seoTitle: "Switching from macOS to Windows 11 for development"
-description: "I had a spare mini PC and wanted to try working on Windows 11 after years on macOS. This is how I rebuilt my dev setup: PowerShell 7, splitting work between winget, Scoop and mise, coding in WSL2, fixing PATH, configuring Git, and shipping iOS without a Mac."
+description: "I had a spare mini PC and wanted to try moving from macOS to Windows 11 for my daily work. This is how I rebuilt my dev setup: PowerShell 7, splitting work between winget, Scoop and mise, coding in WSL2, fixing PATH, configuring Git, and shipping iOS without a Mac."
 pubDate: 2026-12-01T22:00:00+07:00
 tags: [windows, wsl, tooling, macos]
 ---
@@ -15,7 +15,7 @@ tags: [windows, wsl, tooling, macos]
 - iOS still ships without a Mac: Simple OTP builds for iOS on **GitHub Actions**, and Android builds locally.
 :::
 
-I have used macOS for a long time. I also had a mini PC sitting idle, so I wanted to see what day-to-day coding on Windows is like. The machine has an AMD Ryzen 7 8745HS (Radeon 780M iGPU), 64GB RAM and a 512GB SSD, running Windows 11.
+I have always coded on macOS. I also had a mini PC sitting idle, so I wanted to see what day-to-day coding on Windows is like. The machine has an AMD Ryzen 7 8745HS (Radeon 780M iGPU), 64GB RAM and a 512GB SSD, running Windows 11.
 
 I do front-end and full-stack work, so I need Node, Docker and Android on the machine, and I still have to ship an iOS app. These are my notes on what I installed and configured, in the order I did it. Almost everything here is free.
 
