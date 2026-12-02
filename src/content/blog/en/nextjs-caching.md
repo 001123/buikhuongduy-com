@@ -1,6 +1,6 @@
 ---
-title: "Next.js caching: a 30-second explanation, then deeper"
-seoTitle: "Next.js Caching Explained Simply (Next 15, 16)"
+title: "Caching in Next.js: The 4 Cache Layers, Revalidation and \"use cache\""
+seoTitle: "Caching in Next.js 15 and 16: Cache Layers and use cache"
 description: "Next.js has 4 cache layers: Request Memoization, Data Cache, Full Route Cache and Router Cache. This post explains each one in a sentence and an example, then covers revalidation, what changed in Next 15, and \"use cache\" with cacheLife and cacheTag in Next 16."
 pubDate: 2026-12-02T08:00:00+07:00
 category: nextjs

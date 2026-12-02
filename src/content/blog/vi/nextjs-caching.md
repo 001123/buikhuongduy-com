@@ -1,6 +1,6 @@
 ---
-title: "Next.js caching: giải thích trong 30 giây, rồi đi sâu dần"
-seoTitle: "Next.js caching giải thích dễ hiểu (Next 15, 16)"
+title: "Caching trong Next.js: 4 lớp cache, revalidate và \"use cache\""
+seoTitle: "Caching trong Next.js 15 và 16: 4 lớp cache, use cache"
 description: "Next.js có 4 lớp cache: Request Memoization, Data Cache, Full Route Cache và Router Cache. Bài này giải thích từng lớp bằng một câu và một ví dụ, rồi tới revalidate, Next 15 đã đổi gì, và \"use cache\" với cacheLife, cacheTag ở Next 16."
 pubDate: 2026-12-02T08:00:00+07:00
 category: nextjs
