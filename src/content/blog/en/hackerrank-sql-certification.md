@@ -22,7 +22,7 @@ My verification links:
 - [SQL (Intermediate)](https://www.hackerrank.com/certificates/53b4465723da)
 - [SQL (Advanced)](https://www.hackerrank.com/certificates/859d96040442)
 
-I am not publishing the real test questions. HackerRank reuses them across candidates, and posting the answers would let anyone copy them. Instead, for each pattern I met, I wrote my own practice problem using the same technique, with different tables, data and requirements. The sample data and results in this post are all checked, and the script that creates the data is at the end.
+The tests come down to six fairly clear problem patterns, two per level. For each pattern I wrote my own practice problem that uses the same technique, with my own tables, data and requirements. The sample data and results in this post are all checked, and the script that creates the data is at the end.
 
 Pick **TL;DR** above for a quick review. **Advanced** adds window functions and a few harder variations.
 
