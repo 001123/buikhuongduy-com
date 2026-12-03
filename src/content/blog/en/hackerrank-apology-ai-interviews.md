@@ -1,6 +1,6 @@
 ---
-title: "HackerRank Apologizes for the LeetCode Grind: Technical Interviews in the AI Agent Era, From a Candidate's Side"
-seoTitle: "HackerRank's LeetCode Apology: Interviews in the Agent Era"
+title: "HackerRank's Apology, a New Chapter for Technical Interviews"
+seoTitle: "HackerRank's Apology, a New Chapter for Tech Interviews"
 description: "HackerRank's CEO wrote an apology for helping turn technical interviews into months of algorithm grinding, and announced scoring based on real repo tasks with an AI interviewer called Chakra. Here is my view, as a candidate who is interviewing right now, on the role of AI in building software."
 pubDate: 2026-12-03T13:30:00+07:00
 category: ai
