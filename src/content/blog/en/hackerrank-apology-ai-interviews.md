@@ -14,7 +14,7 @@ tags: [ai, career, interview, agents]
 - I agree with the direction, but I'm not dropping algorithm practice yet: the letter gives no new weighting, and most companies I talk to still interview the old way.
 :::
 
-I've spent the last few weeks preparing for interviews, including SQL practice on HackerRank (notes in [my SQL post](/en/blog/hackerrank-sql-certification/)). A few days later I read [a letter from HackerRank's CEO](https://www.hackerrank.com/writing/why-were-sorry) that opens with: "We're sorry we made you grind leetcode."
+I've spent the last few weeks practicing SQL on HackerRank (notes in [my SQL post](/en/blog/hackerrank-sql-certification/)). A few days later I read [a letter from HackerRank's CEO](https://www.hackerrank.com/writing/why-were-sorry) that opens with: "We're sorry we made you grind leetcode."
 
 The timing made me laugh. After reading it all, though, I noticed it hits a question I answered poorly in a recent interview: **what role does AI play in building software, and what is left for the human?**
 
