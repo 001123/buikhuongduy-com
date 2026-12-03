@@ -1,7 +1,7 @@
 ---
-title: "Chứng chỉ SQL HackerRank: lời giải 6 bài từ Basic đến Advanced"
-seoTitle: "Chứng chỉ SQL HackerRank: lời giải 3 cấp độ"
-description: "Ghi chép sau khi lấy đủ ba chứng chỉ SQL của HackerRank (Basic, Intermediate, Advanced): sáu dạng bài đã gặp, lời giải MySQL, cách đối chiếu với dữ liệu mẫu và những bẫy dễ mất điểm."
+title: "Chứng chỉ SQL HackerRank: 6 dạng bài từ Basic đến Advanced"
+seoTitle: "Chứng chỉ SQL HackerRank: 6 dạng bài cần biết"
+description: "Ghi chép sau khi lấy đủ ba chứng chỉ SQL của HackerRank (Basic, Intermediate, Advanced): sáu dạng bài thường gặp, mỗi dạng một bài luyện tự viết kèm lời giải MySQL, cách đối chiếu dữ liệu mẫu và những bẫy dễ mất điểm."
 pubDate: 2026-12-03T12:00:00+07:00
 tags: [sql, mysql, hackerrank, certification, interview]
 ---
@@ -10,13 +10,13 @@ tags: [sql, mysql, hackerrank, certification, interview]
 - HackerRank có ba chứng chỉ SQL: **Basic, Intermediate, Advanced**. Mỗi bài thi mình gặp có hai câu, chấm tự động bằng bộ test ẩn.
 - **Basic:** `INNER JOIN` hai bảng theo khóa chính rồi lọc bằng `WHERE`. Bẫy là `>` với `>=` và `AND` với `OR`.
 - **Intermediate:** nối 3–5 bảng, `GROUP BY` đúng đơn vị báo cáo, lọc nhóm bằng `HAVING`, `SUM` rồi `ROUND`.
-- **Advanced:** báo cáo xoay cột bằng `SUM(CASE WHEN ...)`, và tổng hợp hai tầng (tính theo ngày trước, cộng theo người sau).
-- Trước khi nộp: đúng số cột, đúng thứ tự sắp xếp, JOIN không nhân bản dòng, làm tròn đúng chỗ. Chạy dữ liệu mẫu, nhưng đừng sửa logic chỉ để khớp một mẫu sai.
+- **Advanced:** báo cáo xoay cột bằng `SUM(CASE WHEN ...)`, và tổng hợp hai tầng (tính theo ngày trước, cộng theo đối tượng sau).
+- Trước khi nộp: đúng số cột, đúng thứ tự sắp xếp, JOIN không nhân bản dòng, làm tròn đúng chỗ. Chạy dữ liệu mẫu, nhưng đừng sửa logic chỉ để khớp mẫu.
 :::
 
 Làm frontend lâu năm, phần lớn SQL mình đụng tới đều đi qua ORM. Giờ mình nhắm cả vị trí Fullstack, nên muốn có một bằng chứng cụ thể là mình viết SQL tay được. HackerRank có sẵn ba chứng chỉ SQL miễn phí, thi online, chấm tự động. Mình thi lần lượt cả ba và đều đạt.
 
-Bài này ghi lại sáu câu mình gặp (hai câu mỗi cấp độ), lời giải MySQL, và cách mình kiểm tra lời giải với dữ liệu mẫu trước khi bấm nộp. Đề được tóm tắt lại bằng lời của mình. Lời giải đã khớp dữ liệu mẫu, còn bộ test ẩn thì HackerRank không công bố.
+Đề thi thật mình không đăng lại. HackerRank dùng lại câu hỏi cho nhiều người thi, đăng đáp án lên thì ai cũng chép được. Thay vào đó, với mỗi dạng bài đã gặp, mình tự viết một bài luyện cùng kỹ thuật: bảng khác, dữ liệu khác, yêu cầu khác. Dữ liệu mẫu và kết quả trong bài đều đã được kiểm tra, script tạo dữ liệu nằm ở cuối bài.
 
 Chọn **TL;DR** ở trên nếu chỉ cần ôn nhanh. **Mở rộng** có thêm phần window function và vài biến thể khó hơn.
 
@@ -26,238 +26,236 @@ Mỗi bài thi có giới hạn thời gian, làm trên trình duyệt, chọn �
 
 Điều mình rút ra sau câu đầu tiên: output phải khớp từng cột và từng dòng. Thừa một cột debug hay sai chiều sắp xếp là trượt test, dù logic đúng.
 
-## Basic 1: nhân viên HR được thưởng từ 5.000
+## Basic, dạng 1: JOIN hai bảng rồi lọc hai điều kiện
 
-Hai bảng `employee_information (employee_ID, name, division)` và `last_quarter_bonus (employee_ID, bonus)`, cùng khóa chính `employee_ID`. Cần ID và tên của nhân viên phòng HR có thưởng quý trước **từ 5.000 trở lên**.
+Bài luyện: thư viện có bảng `members (member_id, name, branch)` và `monthly_loans (member_id, books_borrowed)`, cùng khóa chính `member_id`. Tìm ID và tên thành viên chi nhánh `Hanoi` đã mượn **từ 10 cuốn trở lên** trong tháng.
 
 ```sql
-SELECT e.employee_ID, e.name
-FROM employee_information AS e
-INNER JOIN last_quarter_bonus AS b
-    ON e.employee_ID = b.employee_ID
-WHERE e.division = 'HR'
-  AND b.bonus >= 5000;
+SELECT m.member_id, m.name
+FROM members AS m
+INNER JOIN monthly_loans AS l
+    ON m.member_id = l.member_id
+WHERE m.branch = 'Hanoi'
+  AND l.books_borrowed >= 10;
 ```
 
-Đối chiếu dữ liệu mẫu:
-
-| ID | Tên | Phòng | Thưởng | Chọn? |
+| ID | Tên | Chi nhánh | Số cuốn | Chọn? |
 | --- | --- | --- | --- | --- |
-| 1 | Julia | HR | 2000 | Không |
-| 2 | Samantha | Tech | 5500 | Không |
-| 3 | Richard | HR | 6240 | Có |
+| 1 | An | Hanoi | 12 | Có |
+| 2 | Binh | Hue | 15 | Không |
+| 3 | Chi | Hanoi | 10 | Có |
+| 4 | Dung | Hanoi | 7 | Không |
 
-Hai chỗ dễ sai. Viết `OR` sẽ kéo cả người ngoài HR có thưởng cao. Viết `>` sẽ bỏ sót người được đúng 5.000. Đề ghi "5000 dollars or more", nghĩa là `>=`.
+Hai chỗ dễ sai, và dữ liệu mẫu được đặt để bắt đúng hai chỗ đó. Viết `OR` sẽ kéo cả Binh (ở Huế nhưng mượn nhiều). Viết `>` sẽ bỏ sót Chi, người mượn đúng 10 cuốn. Đề tiếng Anh hay dùng "or more" hoặc "at least", cả hai đều là `>=`.
 
-## Basic 2: cổ phiếu có lời
+## Basic, dạng 2: so sánh cùng một khóa ở hai bảng
 
-Hai bảng `price_today` và `price_tomorrow`, cùng cấu trúc `(stock_code, price)`. Cổ phiếu "có lời" khi giá dự đoán ngày mai **lớn hơn hẳn** giá hôm nay. Trả về mã, sắp xếp tăng dần.
+Bài luyện: hai bảng `midterm (student_code, score)` và `final_exam (student_code, score)`. Học sinh "có tiến bộ" khi điểm cuối kỳ **cao hơn hẳn** điểm giữa kỳ. Trả về mã học sinh, sắp xếp tăng dần.
 
 ```sql
-SELECT t.stock_code
-FROM price_today AS t
-INNER JOIN price_tomorrow AS p
-    ON t.stock_code = p.stock_code
-WHERE p.price > t.price
-ORDER BY t.stock_code ASC;
+SELECT m.student_code
+FROM midterm AS m
+INNER JOIN final_exam AS f
+    ON m.student_code = f.student_code
+WHERE f.score > m.score
+ORDER BY m.student_code ASC;
 ```
 
-| Mã | Hôm nay | Ngày mai | Chênh lệch | Chọn? |
+| Mã | Giữa kỳ | Cuối kỳ | Chênh lệch | Chọn? |
 | --- | --- | --- | --- | --- |
-| TITAN | 560 | 750 | 190 | Có |
-| MRF | 950 | 800 | -150 | Không |
-| GOOGL | 200 | 210 | 10 | Có |
+| S03 | 72 | 72 | 0 | Không |
+| S01 | 65 | 78 | 13 | Có |
+| S04 | 80 | 85 | 5 | Có |
+| S02 | 90 | 84 | -6 | Không |
 
-Kết quả: `GOOGL`, `TITAN`. Đề dùng chữ "strictly greater", nên giá bằng nhau không tính. Không cần `DISTINCT` vì `stock_code` là khóa chính ở cả hai bảng, JOIN không thể nhân bản dòng.
+Kết quả: `S01`, `S04`. Lần này "cao hơn hẳn" (đề tiếng Anh hay viết "strictly greater") nghĩa là `>`, nên S03 bằng điểm không được tính. Dữ liệu chèn vào không theo thứ tự, nên quên `ORDER BY` là sai ngay. Không cần `DISTINCT` vì `student_code` là khóa chính ở cả hai bảng, JOIN không thể nhân bản dòng.
 
-Hai câu Basic chỉ kiểm tra JOIN và WHERE. Cái khó nằm ở việc đọc đề đủ kỹ.
+Cấp Basic chỉ kiểm tra JOIN và WHERE. Cái khó nằm ở việc đọc đề đủ kỹ.
 
-## Intermediate 1: cặp nhân viên và khách hàng liên hệ nhiều lần
+## Intermediate, dạng 1: đếm theo cặp và lọc bằng HAVING
 
-Ba bảng: `user_account` (nhân viên), `customer` (khách hàng) và `contact`, mỗi dòng `contact` là một lần liên hệ, có `user_account_id` và `customer_id`. Cần tìm các cặp (nhân viên, khách hàng) đã liên hệ **hơn một lần**. Xuất ID, tên, họ nhân viên, ID và tên khách hàng, số lần liên hệ. Sắp xếp theo ID nhân viên.
-
-```sql
-SELECT u.id, u.first_name, u.last_name,
-       c.id, c.customer_name,
-       COUNT(*) AS contact_count
-FROM contact AS ct
-JOIN user_account AS u ON ct.user_account_id = u.id
-JOIN customer AS c ON ct.customer_id = c.id
-GROUP BY u.id, u.first_name, u.last_name,
-         c.id, c.customer_name
-HAVING COUNT(*) > 1
-ORDER BY u.id ASC;
-```
-
-Đơn vị báo cáo là **một cặp**, nên nhóm theo cả `u.id` và `c.id`. Mình thêm các cột tên vào `GROUP BY` vì MySQL bật `ONLY_FULL_GROUP_BY` sẽ báo lỗi nếu `SELECT` có cột không nằm trong nhóm.
-
-`HAVING` lọc sau khi đếm. `WHERE COUNT(*) > 1` không chạy được vì `WHERE` lọc từng dòng, lúc đó chưa có gì để đếm.
-
-Trong 11 dòng `contact` mẫu, chỉ cặp (4, 7) xuất hiện hai lần (contact 1 và 10). Kết quả là một dòng: `4 | Alex | Ferguson | 7 | Natural Cosmetics | 2`.
-
-Một chi tiết nhỏ: Alex có `is_active = 0`. Đề không nói gì về trạng thái, nên mình không lọc. Thêm điều kiện đề không yêu cầu là cách nhanh nhất để trượt test ẩn.
-
-## Intermediate 2: doanh số theo thành phố và sản phẩm
-
-Năm bảng: `city`, `customer`, `invoice`, `invoice_item`, `product`. Với mỗi cặp thành phố và sản phẩm có giao dịch, trả về tên thành phố, tên sản phẩm, tổng tiền làm tròn 2 chữ số. Sắp xếp tổng tiền giảm dần, rồi tên thành phố, tên sản phẩm tăng dần.
-
-Đường đi của dữ liệu: `invoice_item → invoice → customer → city`, và `invoice_item → product` để lấy tên.
+Bài luyện: ba bảng `mentor (id, full_name, is_active)`, `student (id, student_name)` và `session (id, mentor_id, student_id)`, mỗi dòng `session` là một buổi kèm. Tìm các cặp (mentor, học viên) đã có **từ 3 buổi trở lên**. Xuất ID và tên mentor, ID và tên học viên, số buổi. Sắp xếp theo ID mentor.
 
 ```sql
-SELECT ci.city_name, p.product_name,
-       ROUND(SUM(ii.line_total_price), 2) AS total_amount
-FROM invoice_item AS ii
-JOIN invoice AS i ON ii.invoice_id = i.id
-JOIN customer AS c ON i.customer_id = c.id
-JOIN city AS ci ON c.city_id = ci.id
-JOIN product AS p ON ii.product_id = p.id
-GROUP BY ci.id, ci.city_name, p.id, p.product_name
-ORDER BY total_amount DESC,
-         ci.city_name ASC, p.product_name ASC;
+SELECT m.id, m.full_name,
+       s.id, s.student_name,
+       COUNT(*) AS session_count
+FROM session AS x
+JOIN mentor AS m ON x.mentor_id = m.id
+JOIN student AS s ON x.student_id = s.id
+GROUP BY m.id, m.full_name, s.id, s.student_name
+HAVING COUNT(*) >= 3
+ORDER BY m.id ASC;
 ```
 
-Mình bắt đầu từ `invoice_item` vì đó là bảng có đúng độ chi tiết cần: mỗi dòng một sản phẩm, kèm số tiền thực bán. Đề có hai cột dễ dùng nhầm:
+Đơn vị báo cáo là **một cặp**, nên nhóm theo cả `m.id` và `s.id`. Nhóm chỉ theo mentor sẽ ra tổng số buổi của mentor đó với mọi học viên. Mình thêm các cột tên vào `GROUP BY` vì MySQL bật `ONLY_FULL_GROUP_BY` có thể báo lỗi nếu `SELECT` có cột không nằm trong nhóm.
 
-- `invoice.total_price` là tổng cả hóa đơn. Cộng nó theo sản phẩm sẽ tính trùng, vì một hóa đơn có nhiều sản phẩm.
-- `product.current_price` là giá hiện tại, có thể khác giá lúc bán. Dữ liệu mẫu có dòng bán `Silk Pillowcase` với giá 95, trong khi giá hiện tại là 170.
+`HAVING` lọc sau khi đếm. `WHERE COUNT(*) >= 3` không chạy được vì `WHERE` lọc từng dòng, lúc đó chưa có gì để đếm.
 
-Kết quả mẫu đủ 9 dòng:
+Với 10 dòng `session` mẫu, cặp (Lan, Quan) và (Nga, Vy) cùng có 3 buổi. Cặp (Minh, Phong) có 2 buổi nên bị loại:
 
-| Thành phố | Sản phẩm | Tổng tiền |
+| Mentor ID | Mentor | Học viên ID | Học viên | Số buổi |
+| --- | --- | --- | --- | --- |
+| 1 | Lan | 2 | Quan | 3 |
+| 3 | Nga | 4 | Vy | 3 |
+
+Nga có `is_active = 0`. Đề không nói gì về trạng thái, nên không lọc. Thêm điều kiện đề không yêu cầu là cách nhanh nhất để trượt test ẩn. Ở cấp Intermediate, mình thấy đây là lỗi dễ mắc nhất: thấy cột `is_active` là muốn dùng.
+
+## Intermediate, dạng 2: đi qua chuỗi năm bảng rồi SUM
+
+Bài luyện: chuỗi cà phê có `region`, `store`, `orders`, `order_item`, `menu_item`. Với mỗi cặp vùng và món có bán, trả về tên vùng, tên món, tổng doanh thu làm tròn 2 chữ số. Sắp xếp doanh thu giảm dần, rồi tên vùng, tên món tăng dần.
+
+Đường đi của dữ liệu: `order_item → orders → store → region`, và `order_item → menu_item` để lấy tên món.
+
+```sql
+SELECT r.region_name, mi.item_name,
+       ROUND(SUM(oi.line_amount), 2) AS revenue
+FROM order_item AS oi
+JOIN orders AS o ON oi.order_id = o.id
+JOIN store AS s ON o.store_id = s.id
+JOIN region AS r ON s.region_id = r.id
+JOIN menu_item AS mi ON oi.menu_item_id = mi.id
+GROUP BY r.id, r.region_name, mi.id, mi.item_name
+ORDER BY revenue DESC,
+         r.region_name ASC, mi.item_name ASC;
+```
+
+Mình bắt đầu từ `order_item` vì đó là bảng có đúng độ chi tiết cần: mỗi dòng một món, kèm số tiền thực thu. Schema có hai cột dễ dùng nhầm, và dạng bài này gần như luôn có chúng:
+
+- `orders.order_total` là tổng cả đơn. Cộng nó theo món sẽ tính trùng, vì một đơn có nhiều món.
+- `menu_item.current_price` là giá niêm yết hiện tại. Dữ liệu mẫu có một ly Phin bán khuyến mãi 1.75 trong khi giá niêm yết là 2.50.
+
+Kết quả mẫu:
+
+| Vùng | Món | Doanh thu |
 | --- | --- | --- |
-| Wien | Silk Pillowcase - SLIP | 9500.00 |
-| London | Game Of Thrones - URBAN DECAY | 1300.00 |
-| London | Capture Youth - DIOR | 1000.00 |
-| Berlin | Advanced Night Repair - ESTÉE LAUDER | 950.00 |
-| Berlin | Capture Youth - DIOR | 400.00 |
-| Hamburg | Silk Pillowcase - SLIP | 360.00 |
-| Berlin | Game Of Thrones - URBAN DECAY | 325.00 |
-| Wien | Pore-Perfecting Moisturizer - TATCHA | 150.00 |
-| London | Healthy Skin - KIEHL'S SINCE 1851 | 136.00 |
+| South | Salted Coffee | 19.20 |
+| North | Salted Coffee | 9.60 |
+| North | Phin Coffee | 7.50 |
+| Central | Coconut Coffee | 7.00 |
+| North | Coconut Coffee | 7.00 |
+| South | Phin Coffee | 6.40 |
+| North | Peach Tea | 6.00 |
+| Central | Phin Coffee | 1.75 |
 
-Đề nói "for each city-product pair", nhưng ý là các cặp có giao dịch. Đừng `CROSS JOIN` ra mọi tổ hợp thành phố và sản phẩm.
+Hai dòng 7.00 bằng nhau, nên tiêu chí phụ `region_name ASC` quyết định Central đứng trước North. Thiếu tiêu chí phụ thì thứ tự hai dòng này tùy database, và test ẩn có thể trượt. "Mỗi cặp vùng và món" ở đây là các cặp có bán. Đừng `CROSS JOIN` ra mọi tổ hợp.
 
-## Advanced 1: báo cáo khối lượng giao dịch theo thuật toán và quý
+## Advanced, dạng 1: pivot bằng SUM(CASE WHEN)
 
-Hai bảng: `coins (code, name, algorithm)` và `transactions (coin_code, dt, volume)`. Với mỗi thuật toán đào coin, trả về tổng `volume` của từng quý năm 2020 thành bốn cột Q1 đến Q4, 6 chữ số thập phân, sắp xếp theo tên thuật toán.
+Bài luyện: `stations (code, name, region)` và `rainfall (station_code, measured_at, mm)`. Với mỗi vùng, trả về tổng lượng mưa của từng quý năm 2025 thành bốn cột Q1 đến Q4, làm tròn 2 chữ số, sắp xếp theo tên vùng.
 
-Bảng kết quả có một dòng mỗi thuật toán và một cột mỗi quý. Đây là pivot, và trong MySQL cách viết gọn nhất là conditional aggregation:
+Bảng kết quả có một dòng mỗi vùng và một cột mỗi quý. Đây là pivot, và trong MySQL cách viết gọn nhất là conditional aggregation:
 
 ```sql
-SELECT c.algorithm,
-  ROUND(SUM(CASE WHEN QUARTER(t.dt) = 1 THEN t.volume ELSE 0 END), 6) AS transactions_Q1,
-  ROUND(SUM(CASE WHEN QUARTER(t.dt) = 2 THEN t.volume ELSE 0 END), 6) AS transactions_Q2,
-  ROUND(SUM(CASE WHEN QUARTER(t.dt) = 3 THEN t.volume ELSE 0 END), 6) AS transactions_Q3,
-  ROUND(SUM(CASE WHEN QUARTER(t.dt) = 4 THEN t.volume ELSE 0 END), 6) AS transactions_Q4
-FROM coins AS c
-LEFT JOIN transactions AS t
-  ON c.code = t.coin_code
- AND t.dt >= '2020-01-01' AND t.dt < '2021-01-01'
-GROUP BY c.algorithm
-ORDER BY c.algorithm ASC;
+SELECT s.region,
+  ROUND(SUM(CASE WHEN QUARTER(r.measured_at) = 1 THEN r.mm ELSE 0 END), 2) AS q1,
+  ROUND(SUM(CASE WHEN QUARTER(r.measured_at) = 2 THEN r.mm ELSE 0 END), 2) AS q2,
+  ROUND(SUM(CASE WHEN QUARTER(r.measured_at) = 3 THEN r.mm ELSE 0 END), 2) AS q3,
+  ROUND(SUM(CASE WHEN QUARTER(r.measured_at) = 4 THEN r.mm ELSE 0 END), 2) AS q4
+FROM stations AS s
+LEFT JOIN rainfall AS r
+  ON s.code = r.station_code
+ AND r.measured_at >= '2025-01-01' AND r.measured_at < '2026-01-01'
+GROUP BY s.region
+ORDER BY s.region ASC;
 ```
 
-Cách đọc: mỗi giao dịch đi qua bốn `CASE`, chỉ một `CASE` trả về `volume`, ba cái còn lại trả về 0. `SUM` cộng theo cột, nên mỗi giao dịch rơi đúng vào cột quý của nó.
+Cách đọc: mỗi lần đo đi qua bốn `CASE`, chỉ một `CASE` trả về `mm`, ba cái còn lại trả về 0. `SUM` cộng theo cột, nên mỗi lần đo rơi đúng vào cột quý của nó.
 
 Vài quyết định trong câu này:
 
-- **Nhóm theo `algorithm`**, không theo `coin_code`. DOGE và LTC cùng dùng Scrypt nên phải gộp chung một dòng. Ví dụ Scrypt Q3 = 8027.924009 (DOGE) + 1079.398703 (LTC) = 9107.322712.
-- **Lọc năm trong `ON`**, không trong `WHERE`. Với `LEFT JOIN`, đặt điều kiện vào `WHERE` sẽ loại mất thuật toán không có giao dịch năm 2020, biến nó thành `INNER JOIN`.
-- **So sánh theo khoảng** `>= '2020-01-01' AND < '2021-01-01'` thay vì `YEAR(dt) = 2020`. Cột `dt` là chuỗi dạng `YYYY-MM-DD HH:MM:SS`, so sánh chuỗi vẫn đúng thứ tự thời gian, và không bọc cột trong hàm thì index còn dùng được.
-- `ELSE 0` giúp quý trống ra `0.000000` thay vì `NULL`.
+- **Nhóm theo `region`**, không theo trạm. Mỗi vùng có nhiều trạm và phải gộp chung một dòng. Ví dụ Central Q4 = 210.5 (Đà Nẵng) + 185.2 (Huế) = 395.70.
+- **Lọc năm trong `ON`**, không trong `WHERE`. Với `LEFT JOIN`, đặt điều kiện vào `WHERE` sẽ loại mất vùng không có số liệu năm 2025, biến nó thành `INNER JOIN`.
+- **So sánh theo khoảng** `>= '2025-01-01' AND < '2026-01-01'` thay vì `YEAR(measured_at) = 2025`. Không bọc cột trong hàm thì index còn dùng được.
+- `ELSE 0` giúp quý trống ra `0.00` thay vì `NULL`.
 
-| Thuật toán | Q1 | Q2 | Q3 | Q4 |
+| Vùng | Q1 | Q2 | Q3 | Q4 |
 | --- | --- | --- | --- | --- |
-| Ethash | 0.000000 | 14009.989638 | 0.000000 | 0.000000 |
-| RandomX | 0.000000 | 0.000000 | 0.000000 | 1989.514313 |
-| Scrypt | 9425.745465 | 0.000000 | 9107.322712 | 0.000000 |
-| SHA-256 | 0.000000 | 7165.438963 | 971.325293 | 9776.150048 |
+| Central | 0.00 | 5.10 | 0.00 | 395.70 |
+| North | 23.80 | 0.00 | 171.20 | 0.00 |
+| South | 0.00 | 42.70 | 61.30 | 0.00 |
 
-Dữ liệu mẫu có cả giao dịch năm 2019 và 2021. Quên lọc năm thì Scrypt Q4 sẽ cộng thêm mấy giao dịch DOGE tháng 11, 12 năm 2019.
+Dữ liệu mẫu cố ý có một lần đo cuối tháng 12/2024 ở Hà Nội và một lần đầu tháng 1/2026 ở Huế. Quên lọc năm thì North Q1 và Central Q1 sẽ sai.
 
-## Advanced 2: số giờ làm cuối tuần
+## Advanced, dạng 2: tổng hợp hai tầng
 
-Một bảng `attendance (timestamp, emp_id)`, mỗi dòng là một lần vào hoặc ra. Với mỗi nhân viên, tính tổng số giờ làm vào thứ Bảy và Chủ nhật. Số giờ **mỗi ngày** chỉ lấy phần nguyên: 00:45 đến 10:45 là 10 giờ, 00:46 đến 10:45 là 9 giờ. Sắp xếp giảm dần theo số giờ.
+Bài luyện: bãi đỗ xe có bảng `parking_log (event_time, plate)`, mỗi dòng là một lần xe vào hoặc ra. Mỗi ngày một xe vào một lần, ra một lần. Bãi tính phí cuối tuần theo giờ, **mỗi ngày làm tròn lên**: đỗ 45 phút tính 1 giờ, 185 phút tính 4 giờ. Với mỗi biển số, tính tổng giờ tính phí vào thứ Bảy và Chủ nhật, sắp xếp giảm dần.
 
-Câu này cần tổng hợp hai tầng: tính giờ từng ngày, cắt phần lẻ, rồi mới cộng.
+Câu này cần tổng hợp hai tầng: tính giờ từng ngày, làm tròn, rồi mới cộng.
 
 ```sql
-SELECT emp_id, SUM(daily_hours) AS work_hours
+SELECT plate, SUM(billed_hours) AS weekend_hours
 FROM (
-    SELECT emp_id,
-           DATE(`timestamp`) AS work_date,
-           TIMESTAMPDIFF(HOUR, MIN(`timestamp`), MAX(`timestamp`)) AS daily_hours
-    FROM attendance
-    WHERE DAYOFWEEK(`timestamp`) IN (1, 7)
-    GROUP BY emp_id, DATE(`timestamp`)
-) AS daily_attendance
-GROUP BY emp_id
-ORDER BY work_hours DESC;
+    SELECT plate,
+           DATE(event_time) AS park_date,
+           CEIL(TIMESTAMPDIFF(MINUTE, MIN(event_time), MAX(event_time)) / 60) AS billed_hours
+    FROM parking_log
+    WHERE DAYOFWEEK(event_time) IN (1, 7)
+    GROUP BY plate, DATE(event_time)
+) AS daily
+GROUP BY plate
+ORDER BY weekend_hours DESC;
 ```
 
-Tầng trong: `DAYOFWEEK` trả 1 cho Chủ nhật và 7 cho thứ Bảy. Mỗi nhóm (nhân viên, ngày) có `MIN` là giờ vào, `MAX` là giờ ra. `TIMESTAMPDIFF(HOUR, ...)` trả số giờ nguyên đã trôi qua, nên 08:36 đến 17:40 cho 9, không phải 9,07.
+Tầng trong: `DAYOFWEEK` trả 1 cho Chủ nhật và 7 cho thứ Bảy. Mỗi nhóm (xe, ngày) có `MIN` là giờ vào, `MAX` là giờ ra. Lấy số phút rồi `CEIL(... / 60)` để làm tròn lên theo từng ngày.
 
-Tầng ngoài cộng các số nguyên đó theo nhân viên.
+Tầng ngoài cộng các số nguyên đó theo biển số.
 
-Nếu gộp một tầng, tính tổng phút cả tháng rồi chia 60, kết quả sẽ lớn hơn vì phần lẻ của các ngày cộng dồn lại thành giờ. Đề yêu cầu cắt phần lẻ theo từng ngày, nên phải tách hai tầng.
+| Biển số | Ngày | Phút | Giờ tính phí |
+| --- | --- | --- | --- |
+| 29A-123 | T7 07/06/2025 | 185 | 4 |
+| 29A-123 | CN 08/06/2025 | 60 | 1 |
+| 29A-123 | T7 14/06/2025 | 45 | 1 |
+| 51G-888 | T7 07/06/2025 | 525 | 9 |
+| 51G-888 | CN 15/06/2025 | 121 | 3 |
 
-Câu này có một chỗ đáng chú ý. Dữ liệu mẫu là tháng 7/2021 của nhân viên 747, output mong đợi là `747 | 67`. Mình cộng tay:
+Kết quả: `51G-888 | 12`, `29A-123 | 6`. Các ngày thứ Hai và thứ Tư trong dữ liệu mẫu bị `WHERE` loại.
 
-| Ngày cuối tuần | Giờ nguyên |
-| --- | --- |
-| 03, 04, 10, 11 | 9 + 9 + 9 + 8 = 35 |
-| 17, 18, 24, 25 | 9 + 8 + 8 + 7 = 32 |
-| 31 (thứ Bảy, 08:01–17:54) | 9 |
-| Tổng | 76 |
-
-Phần giải thích của đề chỉ cộng tám ngày đầu, ra 67, và bỏ qua ngày 31. Query đúng logic sẽ trả 76. Mình giữ nguyên query, không thêm điều kiện loại ngày 31 cho khớp mẫu. Một điều kiện viết riêng cho dữ liệu mẫu gần như chắc chắn sai với bộ test ẩn.
+Nếu gộp một tầng, cộng tổng phút rồi mới làm tròn, 29A-123 chỉ ra `CEIL(290 / 60) = 5` và 51G-888 ra 11. Đề yêu cầu làm tròn theo từng ngày, nên phải tách hai tầng. Có đề làm tròn xuống thay vì lên (`TIMESTAMPDIFF(HOUR, ...)` cắt phần lẻ sẵn), nhưng cấu trúc hai tầng giữ nguyên.
 
 :::advanced
-### Cùng bài, viết bằng window function
+### Nhiều lượt vào ra trong một ngày: window function
 
-Nếu một ngày có nhiều phiên (vào, ra ăn trưa, vào lại, về), `MIN`/`MAX` sẽ tính cả giờ nghỉ. Khi đó phải ghép từng cặp vào/ra. MySQL 8 có window function nên làm được gọn:
+Nếu một xe vào ra nhiều lần trong ngày, `MIN`/`MAX` sẽ tính cả khoảng thời gian xe đã rời bãi. Khi đó phải ghép từng cặp vào/ra. MySQL 8 có window function nên làm được gọn:
 
 ```sql
 WITH ordered AS (
-  SELECT emp_id,
-         `timestamp` AS ts,
-         DATE(`timestamp`) AS work_date,
+  SELECT plate,
+         event_time AS ts,
+         DATE(event_time) AS park_date,
          ROW_NUMBER() OVER (
-           PARTITION BY emp_id, DATE(`timestamp`)
-           ORDER BY `timestamp`
+           PARTITION BY plate, DATE(event_time)
+           ORDER BY event_time
          ) AS rn
-  FROM attendance
-  WHERE DAYOFWEEK(`timestamp`) IN (1, 7)
+  FROM parking_log
+  WHERE DAYOFWEEK(event_time) IN (1, 7)
 ),
-sessions AS (
-  SELECT emp_id, work_date, ts AS time_in,
-         LEAD(ts) OVER (PARTITION BY emp_id, work_date ORDER BY ts) AS time_out,
+visits AS (
+  SELECT plate, park_date, ts AS time_in,
+         LEAD(ts) OVER (PARTITION BY plate, park_date ORDER BY ts) AS time_out,
          rn
   FROM ordered
 ),
-daily AS (
-  SELECT emp_id, work_date,
-         TIMESTAMPDIFF(MINUTE, time_in, time_out) AS minutes
-  FROM sessions
-  WHERE rn % 2 = 1          -- dòng lẻ là giờ vào, dòng kế tiếp là giờ ra
+per_day AS (
+  SELECT plate, park_date,
+         SUM(TIMESTAMPDIFF(MINUTE, time_in, time_out)) AS total_minutes
+  FROM visits
+  WHERE rn % 2 = 1          -- odd rows are entries, the next row is the exit
+  GROUP BY plate, park_date
 )
-SELECT emp_id, SUM(FLOOR(total_minutes / 60)) AS work_hours
-FROM (
-  SELECT emp_id, work_date, SUM(minutes) AS total_minutes
-  FROM daily
-  GROUP BY emp_id, work_date
-) AS per_day
-GROUP BY emp_id
-ORDER BY work_hours DESC;
+SELECT plate, SUM(CEIL(total_minutes / 60)) AS weekend_hours
+FROM per_day
+GROUP BY plate
+ORDER BY weekend_hours DESC;
 ```
 
-Giả định ở đây là bản ghi vào/ra luôn đi thành cặp. Dữ liệu thật hay thiếu một lần quẹt thẻ, nên trong production mình sẽ thêm cột loại sự kiện (`in`/`out`) thay vì đoán theo thứ tự.
+Giả định ở đây là lượt vào/ra luôn đi thành cặp. Dữ liệu thật hay thiếu một lần quét, nên trong production mình sẽ thêm cột loại sự kiện (`in`/`out`) thay vì đoán theo thứ tự.
 
 ### Pivot khi số cột không cố định
 
 `SUM(CASE WHEN ...)` chỉ hợp khi biết trước các cột (bốn quý). Nếu cột là danh sách động, ví dụ mỗi tháng trong một khoảng do người dùng chọn, MySQL không có `PIVOT` như SQL Server. Lựa chọn thường gặp:
 
-- Trả dữ liệu dạng dài (`algorithm, quarter, total`) và xoay ở tầng ứng dụng. Mình chọn cách này khi kết quả đi thẳng ra frontend vẽ biểu đồ.
+- Trả dữ liệu dạng dài (`region, quarter, total`) và xoay ở tầng ứng dụng. Mình chọn cách này khi kết quả đi thẳng ra frontend vẽ biểu đồ.
 - Sinh câu SQL động bằng `GROUP_CONCAT` rồi `PREPARE`/`EXECUTE`. Chạy được, nhưng khó đọc và khó review.
 
 ### `GROUP BY` và `ONLY_FULL_GROUP_BY`
@@ -265,12 +263,12 @@ Giả định ở đây là bản ghi vào/ra luôn đi thành cặp. Dữ liệ
 Từ MySQL 5.7, `ONLY_FULL_GROUP_BY` bật mặc định. Thử câu này:
 
 ```sql
-SELECT u.id, u.first_name, COUNT(*)
-FROM contact ct JOIN user_account u ON ct.user_account_id = u.id
-GROUP BY u.id;
+SELECT m.id, m.full_name, COUNT(*)
+FROM session x JOIN mentor m ON x.mentor_id = m.id
+GROUP BY m.id;
 ```
 
-MySQL cho qua, vì nó nhận ra `first_name` phụ thuộc hàm vào khóa chính `u.id`. Nhưng khi nhóm theo một cột không phải khóa, hoặc qua subquery, cùng kiểu câu này sẽ báo lỗi. Nên mình vẫn liệt kê đủ cột trong `GROUP BY`: an toàn trên nhiều database hơn, và người đọc không phải đoán.
+MySQL cho qua, vì nó nhận ra `full_name` phụ thuộc hàm vào khóa chính `m.id`. Nhưng khi nhóm theo một cột không phải khóa, hoặc qua subquery, cùng kiểu câu này sẽ báo lỗi. Nên mình vẫn liệt kê đủ cột trong `GROUP BY`: an toàn trên nhiều database hơn, và người đọc không phải đoán.
 :::
 
 ## Checklist mình dùng trước khi bấm Submit
@@ -279,14 +277,14 @@ Thứ tự xử lý logic của một câu `SELECT` giải thích phần lớn l
 
 | Bước | Vai trò | Ví dụ trong bài |
 | --- | --- | --- |
-| `FROM` / `JOIN` | Chọn nguồn, nối bảng | `ON e.employee_ID = b.employee_ID` |
-| `WHERE` | Lọc từng dòng | `bonus >= 5000` |
-| `GROUP BY` | Gom theo đơn vị báo cáo | `emp_id, work_date` |
-| `HAVING` | Lọc nhóm sau khi tổng hợp | `COUNT(*) > 1` |
-| `SELECT` | Tính và chọn cột | `SUM(volume)` |
-| `ORDER BY` | Sắp xếp kết quả cuối | `total_amount DESC` |
+| `FROM` / `JOIN` | Chọn nguồn, nối bảng | `ON m.member_id = l.member_id` |
+| `WHERE` | Lọc từng dòng | `books_borrowed >= 10` |
+| `GROUP BY` | Gom theo đơn vị báo cáo | `plate, DATE(event_time)` |
+| `HAVING` | Lọc nhóm sau khi tổng hợp | `COUNT(*) >= 3` |
+| `SELECT` | Tính và chọn cột | `SUM(mm)` |
+| `ORDER BY` | Sắp xếp kết quả cuối | `revenue DESC` |
 
-`ORDER BY` chạy sau `SELECT`, nên dùng được alias `total_amount`. `WHERE` chạy trước, nên không dùng được.
+`ORDER BY` chạy sau `SELECT`, nên dùng được alias `revenue`. `WHERE` chạy trước, nên không dùng được.
 
 Và danh sách kiểm tra nhanh:
 
@@ -294,23 +292,92 @@ Và danh sách kiểm tra nhanh:
 2. JOIN đúng khóa. JOIN sai làm nhân bản dòng, `SUM` và `COUNT` tăng mà không báo lỗi gì.
 3. `>` hay `>=`, `ASC` hay `DESC`, đọc lại đề từng chữ.
 4. `GROUP BY` đúng đơn vị báo cáo. Lọc dòng dùng `WHERE`, lọc nhóm dùng `HAVING`.
-5. Làm tròn ở bước cuối, đúng số chữ số. Kiểm tra ranh giới ngày, tháng, năm.
-6. Chạy dữ liệu mẫu, rồi tự nghĩ thêm trường hợp biên: nhóm rỗng, giá trị `NULL`, hai giá bằng nhau.
+5. Làm tròn ở bước cuối, đúng số chữ số, đúng chiều (lên hay xuống). Kiểm tra ranh giới ngày, tháng, năm.
+6. Chạy dữ liệu mẫu, rồi tự nghĩ thêm trường hợp biên: nhóm rỗng, giá trị `NULL`, hai giá trị bằng nhau.
+7. Nếu output mẫu trông như sai, đọc lại đề trước. Đừng thêm một điều kiện chỉ để khớp mẫu, nó gần như chắc chắn sai với test ẩn.
 
 ## Tự luyện thêm
 
-Mỗi bài trên đổi một chi tiết là thành bài mới. Mình dùng mấy biến thể này để ôn:
+Mỗi bài trên đổi một chi tiết là thành bài mới:
 
 | Biến thể | Hướng giải |
 | --- | --- |
-| Thưởng HR trên 5.000, xếp thưởng giảm dần | Đổi `>=` thành `>`, thêm `ORDER BY b.bonus DESC` |
-| Cặp liên hệ từ 3 lần trở lên | `HAVING COUNT(*) >= 3` |
-| Tổng doanh thu từng thành phố | Bỏ `product` khỏi `GROUP BY`, vẫn `SUM(line_total_price)` |
-| Báo cáo coin theo từng tháng | `MONTH(dt)` với 12 cột `SUM(CASE WHEN ...)` |
-| Chỉ tính giờ làm Chủ nhật | `DAYOFWEEK(...) = 1` |
+| Mượn trên 10 cuốn, xếp số cuốn giảm dần | Đổi `>=` thành `>`, thêm `ORDER BY l.books_borrowed DESC` |
+| Cặp mentor và học viên có đúng 2 buổi | `HAVING COUNT(*) = 2` |
+| Tổng doanh thu từng vùng | Bỏ `menu_item` khỏi `GROUP BY`, vẫn `SUM(line_amount)` |
+| Lượng mưa theo từng tháng | `MONTH(measured_at)` với 12 cột `SUM(CASE WHEN ...)` |
+| Chỉ tính phí Chủ nhật, làm tròn xuống | `DAYOFWEEK(...) = 1` và `FLOOR` thay cho `CEIL` |
+
+## Dữ liệu mẫu để tự chạy
+
+Script dưới đây tạo đủ bảng và dữ liệu cho cả sáu bài. Các bảng kết quả ở trên được tính từ đúng dữ liệu này. Dán vào MySQL 8 (hoặc một sandbox online như DB Fiddle) rồi chạy từng query, hoặc tự viết trước rồi so kết quả.
+
+```sql
+-- Basic 1
+CREATE TABLE members (member_id INT PRIMARY KEY, name VARCHAR(64), branch VARCHAR(32));
+CREATE TABLE monthly_loans (member_id INT PRIMARY KEY, books_borrowed INT);
+INSERT INTO members VALUES (1,'An','Hanoi'),(2,'Binh','Hue'),(3,'Chi','Hanoi'),(4,'Dung','Hanoi');
+INSERT INTO monthly_loans VALUES (1,12),(2,15),(3,10),(4,7);
+
+-- Basic 2
+CREATE TABLE midterm (student_code VARCHAR(8) PRIMARY KEY, score INT);
+CREATE TABLE final_exam (student_code VARCHAR(8) PRIMARY KEY, score INT);
+INSERT INTO midterm VALUES ('S03',72),('S01',65),('S04',80),('S02',90);
+INSERT INTO final_exam VALUES ('S03',72),('S01',78),('S04',85),('S02',84);
+
+-- Intermediate 1
+CREATE TABLE mentor (id INT PRIMARY KEY, full_name VARCHAR(64), is_active INT);
+CREATE TABLE student (id INT PRIMARY KEY, student_name VARCHAR(64));
+CREATE TABLE session (id INT PRIMARY KEY, mentor_id INT, student_id INT);
+INSERT INTO mentor VALUES (1,'Lan',1),(2,'Minh',1),(3,'Nga',0);
+INSERT INTO student VALUES (1,'Phong'),(2,'Quan'),(3,'Thao'),(4,'Vy');
+INSERT INTO session VALUES (1,1,2),(2,3,4),(3,1,2),(4,2,1),(5,3,4),
+  (6,1,3),(7,3,4),(8,2,1),(9,1,2),(10,2,3);
+
+-- Intermediate 2
+CREATE TABLE region (id INT PRIMARY KEY, region_name VARCHAR(32));
+CREATE TABLE store (id INT PRIMARY KEY, store_name VARCHAR(64), region_id INT);
+CREATE TABLE orders (id INT PRIMARY KEY, store_id INT, order_total DECIMAL(8,2));
+CREATE TABLE menu_item (id INT PRIMARY KEY, item_name VARCHAR(64), current_price DECIMAL(8,2));
+CREATE TABLE order_item (id INT PRIMARY KEY, order_id INT, menu_item_id INT,
+  quantity INT, unit_price DECIMAL(8,2), line_amount DECIMAL(8,2));
+INSERT INTO region VALUES (1,'North'),(2,'Central'),(3,'South');
+INSERT INTO store VALUES (1,'Hoan Kiem',1),(2,'Cau Giay',1),(3,'Hai Chau',2),
+  (4,'District 1',3),(5,'Thu Duc',3);
+INSERT INTO orders VALUES (1,1,13.50),(2,2,9.60),(3,3,8.75),(4,4,19.20),(5,5,6.40),(6,1,7.00);
+INSERT INTO menu_item VALUES (1,'Phin Coffee',2.50),(2,'Salted Coffee',3.20),
+  (3,'Coconut Coffee',3.50),(4,'Peach Tea',2.80);
+INSERT INTO order_item VALUES (1,1,1,3,2.50,7.50),(2,1,4,2,3.00,6.00),(3,2,2,3,3.20,9.60),
+  (4,3,3,2,3.50,7.00),(5,3,1,1,1.75,1.75),(6,4,2,4,3.20,12.80),(7,4,1,2,3.20,6.40),
+  (8,5,2,2,3.20,6.40),(9,6,3,2,3.50,7.00);
+
+-- Advanced 1
+CREATE TABLE stations (code VARCHAR(8), name VARCHAR(64), region VARCHAR(32));
+CREATE TABLE rainfall (station_code VARCHAR(8), measured_at VARCHAR(19), mm DECIMAL(8,2));
+INSERT INTO stations VALUES ('HN01','Lang','North'),('HP01','Phu Lien','North'),
+  ('DN01','Da Nang','Central'),('HU01','Hue','Central'),('SG01','Tan Son Nhat','South');
+INSERT INTO rainfall VALUES
+  ('HN01','2024-12-28 06:00:00',12.4),('HN01','2025-02-14 07:00:00',8.2),
+  ('HP01','2025-03-30 18:00:00',15.6),('HN01','2025-07-21 15:00:00',96.3),
+  ('HP01','2025-08-02 16:00:00',74.9),('DN01','2025-10-15 03:00:00',210.5),
+  ('HU01','2025-11-03 22:00:00',185.2),('DN01','2025-04-09 11:00:00',5.1),
+  ('SG01','2025-06-18 14:00:00',42.7),('SG01','2025-09-25 17:00:00',61.3),
+  ('HU01','2026-01-05 09:00:00',33.0),('SG01','2025-01-20 10:00:00',0.0);
+
+-- Advanced 2
+CREATE TABLE parking_log (event_time DATETIME, plate VARCHAR(16));
+INSERT INTO parking_log VALUES
+  ('2025-06-07 08:10:00','29A-123'),('2025-06-07 11:15:00','29A-123'),
+  ('2025-06-08 09:00:00','29A-123'),('2025-06-08 10:00:00','29A-123'),
+  ('2025-06-09 08:00:00','29A-123'),('2025-06-09 17:00:00','29A-123'),
+  ('2025-06-14 13:20:00','29A-123'),('2025-06-14 14:05:00','29A-123'),
+  ('2025-06-07 07:55:00','51G-888'),('2025-06-07 16:40:00','51G-888'),
+  ('2025-06-11 09:00:00','51G-888'),('2025-06-11 18:00:00','51G-888'),
+  ('2025-06-15 10:30:00','51G-888'),('2025-06-15 12:31:00','51G-888');
+```
 
 ## Ba chứng chỉ có đáng không
 
 Với mình thì có, vì mục tiêu rất cụ thể: chứng minh mình viết được SQL không cần ORM. Thi miễn phí, và mỗi chứng chỉ có link xác thực để gắn vào CV.
 
-Nó không thay được kinh nghiệm thiết kế schema, đánh index hay đọc `EXPLAIN` trên dữ liệu thật. Phần đó phải luyện tiếp bằng dự án thật. Nhưng sau sáu bài này, mình đọc một câu query bốn, năm bảng JOIN mà không còn ngại nữa.
+Nó không thay được kinh nghiệm thiết kế schema, đánh index hay đọc `EXPLAIN` trên dữ liệu thật. Phần đó phải luyện tiếp bằng dự án thật. Nhưng sau sáu dạng bài này, mình đọc một câu query bốn, năm bảng JOIN mà không còn ngại nữa.
