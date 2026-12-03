@@ -16,6 +16,12 @@ tags: [sql, mysql, hackerrank, certification, interview]
 
 Làm frontend lâu năm, phần lớn SQL mình đụng tới đều đi qua ORM. Giờ mình nhắm cả vị trí Fullstack, nên muốn có một bằng chứng cụ thể là mình viết SQL tay được. HackerRank có sẵn ba chứng chỉ SQL miễn phí, thi online, chấm tự động. Mình thi lần lượt cả ba và đều đạt.
 
+Link xác thực của mình:
+
+- [SQL (Basic)](https://www.hackerrank.com/certificates/a5f9606eb957)
+- [SQL (Intermediate)](https://www.hackerrank.com/certificates/53b4465723da)
+- [SQL (Advanced)](https://www.hackerrank.com/certificates/859d96040442)
+
 Đề thi thật mình không đăng lại. HackerRank dùng lại câu hỏi cho nhiều người thi, đăng đáp án lên thì ai cũng chép được. Thay vào đó, với mỗi dạng bài đã gặp, mình tự viết một bài luyện cùng kỹ thuật: bảng khác, dữ liệu khác, yêu cầu khác. Dữ liệu mẫu và kết quả trong bài đều đã được kiểm tra, script tạo dữ liệu nằm ở cuối bài.
 
 Chọn **TL;DR** ở trên nếu chỉ cần ôn nhanh. **Mở rộng** có thêm phần window function và vài biến thể khó hơn.

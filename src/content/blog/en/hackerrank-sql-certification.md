@@ -16,6 +16,12 @@ tags: [sql, mysql, hackerrank, certification, interview]
 
 After years of front-end work, most of the SQL I touched went through an ORM. Now I am also aiming for Fullstack roles, so I wanted concrete proof that I can write SQL by hand. HackerRank offers three free SQL certificates, taken online and graded automatically. I took all three, one after another, and passed each.
 
+My verification links:
+
+- [SQL (Basic)](https://www.hackerrank.com/certificates/a5f9606eb957)
+- [SQL (Intermediate)](https://www.hackerrank.com/certificates/53b4465723da)
+- [SQL (Advanced)](https://www.hackerrank.com/certificates/859d96040442)
+
 I am not publishing the real test questions. HackerRank reuses them across candidates, and posting the answers would let anyone copy them. Instead, for each pattern I met, I wrote my own practice problem using the same technique, with different tables, data and requirements. The sample data and results in this post are all checked, and the script that creates the data is at the end.
 
 Pick **TL;DR** above for a quick review. **Advanced** adds window functions and a few harder variations.
