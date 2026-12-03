@@ -14,11 +14,11 @@ tags: [ai, career, interview, agents]
 - I agree with the direction, but I'm not dropping algorithm practice yet: the letter gives no new weighting, and most companies I talk to still interview the old way.
 :::
 
-I've spent the last few weeks practicing SQL on HackerRank (notes in [my SQL post](/en/blog/hackerrank-sql-certification/)). A few days later I read [a letter from HackerRank's CEO](https://www.hackerrank.com/writing/why-were-sorry) that opens with: "We're sorry we made you grind leetcode."
+There's an obvious gap in how our industry works right now. At work, developers write code with agents every day: hand off tasks, read diffs, run tests. In interviews, they still sit alone with an algorithm problem for 45 minutes, no AI allowed. To get through the technical round, many people still spend months grinding problems on LeetCode or HackerRank.
 
-The timing made me laugh. After reading it all, though, I noticed it hits a question I answered poorly in a recent interview: **what role does AI play in building software, and what is left for the human?**
+Into that gap, HackerRank's CEO published [a letter](https://www.hackerrank.com/writing/why-were-sorry) that opens with: "We're sorry we made you grind leetcode." It goes straight at a question every candidate should be able to answer today: **what role does AI play in building software, and what is left for the human?**
 
-This post covers what the letter says, then what I think about it as someone looking for a job.
+This post covers what the letter says, then what I think about it.
 
 ## What the letter says
 
