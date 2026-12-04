@@ -35,13 +35,12 @@ const navItems = [
   }),
 ];
 
-const activeLabel = navItems.find((item) => item.active)?.label ?? t("nav.home");
 ---
 
 <header class="sticky top-0 z-40 border-b border-border/80 bg-nav/85 backdrop-blur-md">
   <div class="mx-auto flex h-11 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-    <!-- Mobile Hamburger Trigger + Active Route Label -->
-    <div class="flex min-w-0 items-center gap-2 sm:hidden">
+    <!-- Mobile Hamburger Trigger + Home Link -->
+    <div class="flex min-w-0 items-center gap-1.5 sm:hidden">
       <button
         type="button"
         data-menu-toggle
@@ -58,7 +57,16 @@ const activeLabel = navItems.find((item) => item.active)?.label ?? t("nav.home")
           <span class="hamburger-line hamburger-line-3"></span>
         </span>
       </button>
-      <span class="truncate text-[0.8125rem] font-medium text-fg">{activeLabel}</span>
+      <a
+        href={homePath[lang]}
+        aria-current={isHome ? "page" : undefined}
+        class:list={[
+          "truncate rounded-md px-1.5 py-1 text-[0.8125rem] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+          isHome ? "text-accent" : "text-fg hover:text-accent",
+        ]}
+      >
+        {t("nav.home")}
+      </a>
     </div>
 
     <!-- Desktop Nav -->
@@ -76,12 +84,13 @@ const activeLabel = navItems.find((item) => item.active)?.label ?? t("nav.home")
                 href={href}
                 aria-current={active ? "page" : undefined}
                 class:list={[
-                  "inline-flex items-center whitespace-nowrap rounded-md px-2.5 py-1 font-medium leading-5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                  "nav-pixel-pill inline-flex items-center whitespace-nowrap px-2.5 py-1 font-medium leading-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
                   active
                     ? "text-accent"
-                    : "text-fg-secondary hover:bg-surface/80 hover:text-fg",
+                    : "text-fg-secondary hover:text-fg",
                 ]}
               >
+                <span aria-hidden="true" class="nav-pixel-bg"></span>
                 <span>{label}</span>
               </a>
             </li>

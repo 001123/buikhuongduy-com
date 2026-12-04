@@ -56,7 +56,7 @@ const simpleOtpGifAlt =
 <div transition:name="content-home" transition:animate={contentAnim}>
   <!-- Section 1: Hero + AI-Native Isometric Studio + Impact Metrics -->
   <section data-hero-section aria-label={t("site.name")} class="relative overflow-hidden border-b border-border">
-    <div class="relative mx-auto max-w-6xl px-5 pt-5 pb-8 sm:px-8 sm:pt-6 sm:pb-10">
+    <div class="relative mx-auto max-w-6xl px-5 pt-5 pb-6 sm:px-8 sm:pt-6 sm:pb-8">
       <!-- Hero Identity + Primary CTAs -->
       <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
         <div class="min-w-0">
@@ -69,7 +69,7 @@ const simpleOtpGifAlt =
             {t("site.name")}
           </h1>
 
-          <p class="mt-2.5 max-w-2xl text-base leading-relaxed text-pretty text-fg-secondary sm:text-[1.0625rem]">
+          <p class="mt-2.5 max-w-3xl text-base leading-relaxed text-pretty text-fg-secondary sm:text-[1.0625rem]">
             {t("home.intro")}
           </p>
         </div>
@@ -140,7 +140,7 @@ const simpleOtpGifAlt =
   {
     latest.length > 0 && (
       <section aria-labelledby="latest-posts" class="cv-auto bg-bg">
-        <div class="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
+        <div class="mx-auto max-w-6xl px-5 pt-8 pb-6 sm:px-8 sm:pt-10 sm:pb-8">
           <div class="grid gap-8 lg:grid-cols-[18.5rem_1fr] lg:gap-12">
             <div class="lg:sticky lg:top-24 lg:self-start">
               <SectionPixelDecor variant="writing" class="mb-3" />
@@ -214,8 +214,8 @@ const simpleOtpGifAlt =
   }
 
   <!-- Section: Engineering Tech Radar & Stack -->
-  <section aria-label="Tech Radar & Stack" class="cv-auto border-t border-border bg-bg">
-    <div class="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-14">
+  <section aria-label="Tech Radar & Stack" class="cv-auto bg-bg">
+    <div class="mx-auto max-w-6xl px-5 pt-2 pb-10 sm:px-8 sm:pt-2 sm:pb-12">
       <HeroCard />
     </div>
   </section>

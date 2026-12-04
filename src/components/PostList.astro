@@ -97,7 +97,7 @@ const [featuredPost, ...restPosts] = posts;
       })()}
 
       {restPosts.length > 0 && (
-        <ul class="mt-3 divide-y divide-border border-y border-border">
+        <ul class="mt-3 divide-y divide-border">
           {restPosts.map((post) => {
             const minutes = readingTimeMinutes(post.body);
             const readingLabel = t("blog.readingTime").replace("{n}", String(minutes));

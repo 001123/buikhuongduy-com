@@ -335,6 +335,145 @@ html.dark .pixel-lamp-glow {
   }
 }
 
+/* ---------- Header Nav: Retro Pixel-Notched Dither Pill ---------- */
+.nav-pixel-pill {
+  --nav-pill-border: color-mix(in oklab, var(--fg) 42%, var(--border-strong));
+  --nav-pill-fill: var(--surface-elevated);
+  --nav-pill-dither: color-mix(in oklab, var(--accent-vivid) 14%, var(--border));
+  --nav-pill-shadow: color-mix(in oklab, var(--fg) 18%, transparent);
+  --nav-pill-highlight: rgb(255 255 255 / 0.75);
+  position: relative;
+  isolation: isolate;
+  transition:
+    color 60ms steps(2, end),
+    transform 60ms steps(2, end);
+}
+
+html.dark .nav-pixel-pill {
+  --nav-pill-border: color-mix(in oklab, var(--fg) 34%, var(--border-strong));
+  --nav-pill-fill: var(--surface-elevated);
+  --nav-pill-dither: color-mix(in oklab, var(--accent-vivid) 20%, var(--border));
+  --nav-pill-shadow: rgb(0 0 0 / 0.7);
+  --nav-pill-highlight: rgb(255 255 255 / 0.08);
+}
+
+.nav-pixel-pill[aria-current="page"] {
+  --nav-pill-border: var(--accent);
+  --nav-pill-fill: var(--accent-soft);
+  --nav-pill-dither: color-mix(in oklab, var(--accent-vivid) 22%, transparent);
+  --nav-pill-shadow: color-mix(in oklab, var(--accent) 28%, transparent);
+}
+
+.nav-pixel-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 0 0 transparent);
+  transition: opacity 40ms linear;
+}
+
+/* Outer 2px stepped pixel border */
+.nav-pixel-bg::before,
+.nav-pixel-bg::after {
+  content: "";
+  position: absolute;
+}
+
+.nav-pixel-bg::before {
+  inset: 0;
+  background-color: var(--nav-pill-border);
+  clip-path: polygon(
+    0 3px,
+    1px 3px,
+    1px 1px,
+    3px 1px,
+    3px 0,
+    calc(100% - 3px) 0,
+    calc(100% - 3px) 1px,
+    calc(100% - 1px) 1px,
+    calc(100% - 1px) 3px,
+    100% 3px,
+    100% calc(100% - 3px),
+    calc(100% - 1px) calc(100% - 3px),
+    calc(100% - 1px) calc(100% - 1px),
+    calc(100% - 3px) calc(100% - 1px),
+    calc(100% - 3px) 100%,
+    3px 100%,
+    3px calc(100% - 1px),
+    1px calc(100% - 1px),
+    1px calc(100% - 3px),
+    0 calc(100% - 3px)
+  );
+}
+
+/* Inner fine pixel dither fill (denser toward bottom edge for retro shading) */
+.nav-pixel-bg::after {
+  inset: 1px;
+  background-color: var(--nav-pill-fill);
+  background-image:
+    linear-gradient(to bottom, var(--nav-pill-highlight) 0 1px, transparent 1px),
+    linear-gradient(to bottom, var(--nav-pill-fill) 0%, transparent 65%),
+    repeating-conic-gradient(var(--nav-pill-dither) 0% 25%, transparent 0% 50%);
+  background-size: 100% 100%, 100% 100%, 2px 2px;
+  clip-path: polygon(
+    0 2px,
+    2px 2px,
+    2px 0,
+    calc(100% - 2px) 0,
+    calc(100% - 2px) 2px,
+    100% 2px,
+    100% calc(100% - 2px),
+    calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 2px) 100%,
+    2px 100%,
+    2px calc(100% - 2px),
+    0 calc(100% - 2px)
+  );
+}
+
+@media (hover: hover) {
+  .nav-pixel-pill:hover {
+    transform: translate(-1px, -1px);
+  }
+
+  .nav-pixel-pill:hover .nav-pixel-bg {
+    opacity: 1;
+    filter: drop-shadow(2px 2px 0 var(--nav-pill-shadow));
+    transition:
+      opacity 50ms steps(2, end),
+      filter 50ms steps(2, end);
+  }
+}
+
+.nav-pixel-pill:focus-visible .nav-pixel-bg {
+  opacity: 1;
+  filter: drop-shadow(2px 2px 0 var(--nav-pill-shadow));
+  transition: none;
+}
+
+.nav-pixel-pill:active {
+  transform: translate(1px, 1px);
+}
+
+.nav-pixel-pill:active .nav-pixel-bg {
+  filter: drop-shadow(0 0 0 transparent);
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-pixel-pill,
+  .nav-pixel-bg {
+    transition: none !important;
+  }
+
+  .nav-pixel-pill:hover,
+  .nav-pixel-pill:active {
+    transform: none;
+  }
+}
+
 /* ---------- Hero AI-Native Isometric Pixel Studio ---------- */
 .office-root {
   --station-color: var(--accent-vivid);
