@@ -1,146 +1,170 @@
 ---
-title: "Claude Code trong codebase lớn: đem bài của Anthropic soi vào repo của mình"
-seoTitle: "Claude Code trong codebase lớn: soi vào repo thật"
-description: "Anthropic vừa viết về cách Claude Code chạy trong codebase lớn: agent tự tìm code thay vì dùng index, và harness (CLAUDE.md, hooks, skills, MCP, LSP, subagent) quan trọng ngang model. Mình đem từng ý soi vào hai repo thật của mình: trang này và extension KD Code."
+title: "Claude Code làm việc thế nào trong codebase lớn: giải thích bài của Anthropic"
+seoTitle: "Claude Code trong codebase lớn: giải thích bài của Anthropic"
+description: "Giải thích bài \"How Claude Code works in large codebases\" của Anthropic: vì sao Claude Code tự tìm code thay vì dùng index, harness gồm CLAUDE.md, hooks, skills, plugins, MCP, LSP và subagent là gì, và ba cách cấu hình các đội triển khai thành công hay dùng."
 pubDate: 2026-12-05T00:30:00+07:00
 category: ai
 tags: [ai, agents, claude-code, developer-experience]
 ---
 
 :::tldr
-- Bài gốc: [How Claude Code works in large codebases](https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start) của Anthropic (14/5/2026). Hai ý chính: Claude Code **tự đi tìm code** bằng `grep` và đọc file thay vì dựa vào một index dựng sẵn, và **harness quanh model** quyết định kết quả nhiều như chính model.
-- Harness gồm CLAUDE.md, hooks, skills, plugins, MCP, cộng thêm LSP và subagent. Thứ tự dựng quan trọng: file ngữ cảnh trước, rồi mới tới phần còn lại.
-- Soi vào repo của mình: cả hai đều có **file ngữ cảnh** (`AGENTS.md`), KD Code có **skill cài qua lockfile**, nhưng **chưa repo nào có hook**. Kiểm tra cứng đang nằm hết ở CI.
-- Ví dụ rõ nhất cho LSP: trong KD Code, `grep` tìm `t(` ra **895 chỗ trong 79 file**, mà đó là hai hàm `t` khác nhau. Language server phân biệt được, `grep` thì không.
-- Việc mình sẽ làm sau bài này: thêm hook cho hai luật hay bị quên, chuyển phần văn phong blog ra skill, và đặt lịch dọn file ngữ cảnh 3 tháng một lần.
+- Bài gốc: [How Claude Code works in large codebases: Best practices and where to start](https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start), Anthropic đăng ngày 14/5/2026, viết cho đội kỹ sư ở doanh nghiệp lớn.
+- Claude Code **tự đi tìm code** như một kỹ sư: duyệt thư mục, đọc file, `grep`. Không cần index, nên không bị index cũ. Đổi lại, nó cần biết bắt đầu tìm từ đâu.
+- **Harness** (mọi thứ quanh model) quyết định kết quả nhiều như chính model. Gồm 5 điểm mở rộng: CLAUDE.md, hooks, skills, plugins, MCP. Cộng thêm LSP và subagent.
+- Ba cách cấu hình hay gặp ở các đội thành công: làm codebase **dễ tìm đường**, **dọn cấu hình** khi model mới ra, và giao cho **một người chịu trách nhiệm**.
 :::
 
-Hồi tháng 5, Anthropic đăng bài [How Claude Code works in large codebases: Best practices and where to start](https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start). Bài viết cho đội kỹ sư ở doanh nghiệp: monorepo hàng triệu dòng, hệ thống legacy vài chục năm, hàng nghìn dev.
+Anthropic có một loạt bài tên "Claude Code at scale" cho các đội dùng Claude Code ở quy mô doanh nghiệp. Bài mở đầu, [How Claude Code works in large codebases](https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start), tổng hợp những gì đội Applied AI của họ thấy ở các đợt triển khai thành công.
 
-Repo của mình nhỏ hơn nhiều. KD Code có 154 file TypeScript, khoảng 33 nghìn dòng trong `src/`. Trang này còn nhỏ hơn. Nhưng mình đọc xong thấy gần như mọi ý đều áp được, vì vấn đề gốc giống nhau: agent chỉ làm tốt khi tìm đúng ngữ cảnh, và ngữ cảnh đó phải do mình chuẩn bị.
+"Codebase lớn" trong bài khá rộng: monorepo hàng triệu dòng, hệ thống legacy vài chục năm, hàng chục microservice nằm ở nhiều repo, và cả những ngôn ngữ ít người nghĩ tới khi nói về AI coding như C, C++, C#, Java, PHP. Bài viết dài 18 phút đọc. Mình ghi lại các ý chính theo thứ tự của bài, kèm giải thích cho dễ hiểu.
 
-Nên bài này không tóm tắt lại bài gốc. Mình lấy từng ý, soi vào hai repo thật, ghi lại cái đã có, cái còn thiếu, và cái mình định sửa.
+## Claude Code tìm code như thế nào
 
-## Agent tự tìm code, không cần index
+Nhiều công cụ AI coding dùng **RAG**: nhúng (embed) toàn bộ codebase thành vector, lúc hỏi thì lấy ra những đoạn gần nhất với câu hỏi. Cách này cần một pipeline chạy liên tục để index theo kịp code.
 
-Nhiều công cụ AI coding dùng RAG: nhúng (embed) cả codebase thành vector, lúc hỏi thì lấy ra vài đoạn gần nhất. Bài gốc chỉ ra điểm yếu: với đội đông người, pipeline embedding không đuổi kịp tốc độ commit. Index trả về một hàm đã đổi tên hai tuần trước, hoặc một module vừa bị xoá, mà không báo gì.
+Bài gốc chỉ ra chỗ hỏng: ở quy mô lớn, pipeline embedding không đuổi kịp một đội đang commit liên tục. Index phản ánh code của vài tuần, vài ngày hay vài giờ trước. Kết quả trả về có thể là một hàm đã đổi tên hai tuần trước, hoặc một module đã bị xoá ở sprint trước, và không có dấu hiệu gì cho thấy nó đã cũ.
 
-Claude Code làm theo kiểu một kỹ sư: duyệt thư mục, đọc file, `grep`, đi theo import. Nó chạy trên máy dev, đọc code đang có trên đĩa. Không có index nào để cũ.
+Claude Code làm khác. Nó tìm code giống một kỹ sư: duyệt hệ thống file, đọc file, dùng `grep` tìm đúng thứ cần, đi theo các tham chiếu. Nó chạy trên máy của dev, đọc code đang có trên đĩa. Không có index nào phải dựng, bảo trì hay tải lên server. Bài gọi cách này là **agentic search**.
 
-Mình thấy rõ lợi ích này ở KD Code. Repo dùng release-please, mỗi PR `feat`/`fix` là một bản phát hành mới, và agent viết phần lớn code. Code đổi nhanh hơn bất kỳ index nào mình chịu khó dựng lại.
+Cái giá: agentic search chạy tốt nhất khi Claude có đủ ngữ cảnh ban đầu để **biết nên tìm ở đâu**. Nếu bạn bảo nó tìm mọi chỗ có một pattern mơ hồ trong codebase cả tỷ dòng, context window sẽ đầy trước khi việc bắt đầu. Nên chất lượng tìm kiếm phụ thuộc vào việc codebase được chuẩn bị tốt tới đâu, và đó là chủ đề của phần còn lại.
 
-Cái giá của cách này, bài gốc nói thẳng: agent cần **biết bắt đầu tìm từ đâu**. Hỏi một câu mơ hồ trên codebase lớn thì context window đầy trước khi làm được gì. Đó là lý do phần còn lại của bài gốc nói về harness.
+## Harness quan trọng ngang model
 
-## Harness: phần quanh model
+Bài gốc nói một hiểu lầm hay gặp: khả năng của Claude Code chỉ do model quyết định. Các đội so benchmark, thử model trên vài bài test. Trong thực tế, hệ sinh thái dựng quanh model, gọi là **harness**, ảnh hưởng tới kết quả nhiều hơn bản thân model.
 
-Bài gốc gọi tập hợp các thứ bao quanh model là **harness**, và cho rằng nó quyết định Claude Code làm tốt tới đâu nhiều hơn bản thân model. Mình đồng ý. Người ta hay so model bằng benchmark, nhưng benchmark không biết repo của bạn có luật gì, lệnh test nào, file nào là file sinh ra. Những thứ đó phải nằm trong harness.
+Harness có 5 điểm mở rộng. Bài nhấn mạnh **thứ tự dựng** quan trọng, vì lớp sau dựa trên lớp trước.
 
-Bảng dưới đối chiếu từng thành phần với hai repo:
+### 1. CLAUDE.md: dựng đầu tiên
 
-| Thành phần | Dùng để | Trang này | KD Code |
+File ngữ cảnh mà Claude tự đọc khi bắt đầu mỗi phiên. File ở thư mục gốc cho bức tranh tổng thể, file ở thư mục con cho quy ước riêng của phần đó. Đây là thứ cho Claude kiến thức về codebase để làm gì cũng tốt.
+
+Vì file được nạp ở **mọi phiên**, dù việc là gì, nên chỉ giữ những gì áp dụng rộng. Nhồi nhiều vào đây sẽ kéo hiệu năng xuống.
+
+### 2. Hooks: làm hệ thống tự tốt lên
+
+Hook là script chạy ở những thời điểm nhất định trong phiên. Đa số đội nghĩ hook để chặn Claude làm sai. Bài gốc cho rằng giá trị lớn hơn nằm ở **cải tiến liên tục**:
+
+- Hook lúc **kết thúc phiên** cho Claude nhìn lại những gì đã xảy ra và đề xuất sửa CLAUDE.md, khi ngữ cảnh còn mới.
+- Hook lúc **bắt đầu phiên** nạp ngữ cảnh riêng theo đội, để mỗi dev có đúng cấu hình cho module của mình mà không phải tự chỉnh.
+
+Với việc kiểm tra tự động như lint và format, hook chạy **tất định**, cho kết quả ổn định hơn trông vào việc Claude nhớ một dòng hướng dẫn.
+
+### 3. Skills: kiến thức nạp khi cần
+
+Codebase lớn có hàng chục loại việc, và không phải phiên nào cũng cần mọi kiến thức. Skill giải quyết chuyện này bằng **progressive disclosure**: quy trình và kiến thức chuyên sâu được đóng gói riêng, chỉ nạp khi việc cần tới. Ví dụ trong bài: skill review bảo mật được nạp khi Claude đánh giá lỗ hổng, skill xử lý tài liệu được nạp khi có thay đổi code cần cập nhật docs.
+
+Skill còn có thể gắn với **đường dẫn**. Đội sở hữu dịch vụ thanh toán gắn skill deploy của họ vào thư mục đó, nên nó không tự nạp khi người khác làm ở chỗ khác trong monorepo.
+
+### 4. Plugins: phân phối thứ đang chạy tốt
+
+Ở codebase lớn, cấu hình tốt hay bị "truyền miệng", chỉ vài người biết. Plugin gói skill, hook và cấu hình MCP thành một gói cài được. Dev mới cài plugin ngày đầu là có ngay cùng ngữ cảnh và khả năng với người đã dùng lâu. Bản cập nhật plugin được phân phối qua marketplace do tổ chức quản lý.
+
+Ví dụ trong bài: một công ty bán lẻ lớn làm skill nối Claude với nền tảng phân tích nội bộ để nhân viên phân tích kinh doanh lấy số liệu mà không rời công việc. Họ đóng thành plugin trước khi mở rộng cho cả bộ phận.
+
+### 5. MCP servers: mở rộng mọi thứ
+
+MCP là cách Claude kết nối tới tool nội bộ, nguồn dữ liệu và API mà nó không tự với tới được. Các đội làm tốt nhất dựng MCP server cung cấp **tìm kiếm có cấu trúc** như một tool Claude gọi trực tiếp. Đội khác nối Claude với tài liệu nội bộ, hệ thống ticket hay nền tảng phân tích.
+
+### Thêm: LSP
+
+Language Server Protocol là thứ chạy sau "go to definition" và "find all references" trong IDE. Đưa nó cho Claude thì Claude tìm **theo symbol**, đi từ lời gọi hàm tới định nghĩa, lần theo tham chiếu qua nhiều file, phân biệt được hai hàm cùng tên ở hai ngôn ngữ khác nhau. Không có LSP, Claude khớp theo chuỗi và có thể dừng ở nhầm symbol.
+
+Bài kể một công ty phần mềm triển khai LSP cho cả tổ chức **trước khi** mở Claude Code, chỉ để việc tìm đường trong code C và C++ ổn định ở quy mô lớn. Với codebase nhiều ngôn ngữ, bài coi đây là một trong những khoản đầu tư đáng nhất.
+
+### Thêm: Subagent
+
+Subagent là một phiên Claude riêng, có context window riêng. Nó nhận việc, làm xong, và chỉ trả kết quả cuối về cho phiên chính. Khi harness đã sẵn sàng, một số đội cho một subagent **chỉ đọc** đi vẽ bản đồ một phân hệ và ghi kết quả ra file, rồi agent chính mới sửa code với bức tranh đầy đủ.
+
+### Cả bảy thành phần trong một bảng
+
+| Thành phần | Là gì | Khi nào nạp | Hợp nhất cho |
 | --- | --- | --- | --- |
-| CLAUDE.md / AGENTS.md | Ngữ cảnh nạp mỗi phiên | `AGENTS.md`, 50 dòng | `AGENTS.md`, 35 dòng |
-| Hooks | Ép luật bằng script | Chưa có | Chưa có |
-| Skills | Kiến thức nạp khi cần | Chưa có | `effect-ts`, cài qua `skills-lock.json` |
-| Plugins | Đóng gói để chia sẻ | — | — |
-| MCP | Nối tới tool và dữ liệu ngoài | — | Extension truyền `kdCode.mcpServers` vào mọi phiên agent |
-| LSP | Tìm theo symbol | — | Gắn lỗi từ language server vào prompt bằng `@` |
-| Subagent | Tách việc tìm hiểu khỏi việc sửa | Nhiều thread song song | Best-of-N trên git worktree |
+| CLAUDE.md | File ngữ cảnh Claude tự đọc | Mọi phiên | Quy ước và kiến thức chung của dự án |
+| Hooks | Script chạy ở các thời điểm chính | Khi có sự kiện | Tự động hoá hành vi, kiểm tra tất định |
+| Skills | Hướng dẫn đóng gói cho từng loại việc | Khi cần | Chuyên môn dùng lại giữa các dự án |
+| Plugins | Gói gồm skill, hook, cấu hình MCP | Luôn có sau khi cài | Phân phối cấu hình cho cả tổ chức |
+| LSP | Phân tích code theo ngôn ngữ | Luôn có sau khi cài | Tìm theo symbol, nhất là codebase nhiều ngôn ngữ |
+| MCP | Kết nối tới tool và dữ liệu ngoài | Luôn có sau khi cài | Cho Claude với tới hệ thống nội bộ |
+| Subagent | Phiên Claude riêng cho một việc | Khi được gọi | Tách việc tìm hiểu khỏi việc sửa, chạy song song |
 
-Đi từng dòng.
+Bài ghi chú thêm: LSP được dùng qua lớp plugin, còn subagent là một khả năng giao việc, khác với các điểm cấu hình ở trên.
 
-### File ngữ cảnh: mình dùng AGENTS.md
+## Ba cách cấu hình của các đợt triển khai thành công
 
-Bài gốc nói về `CLAUDE.md`. Cả hai repo của mình dùng `AGENTS.md`, vì mình chạy song song Claude, Codex, OpenCode và vài agent khác, và muốn một file cho tất cả. Claude Code giờ cũng [đọc `AGENTS.md` khi repo không có `CLAUDE.md`](https://www.infoworld.com/article/4224410/claude-code-now-also-accepts-instructions-in-openais-agents-md-format.html), nên mình không phải giữ hai bản.
+Cấu hình cụ thể phụ thuộc nhiều vào cấu trúc từng codebase. Nhưng bài gốc thấy ba pattern lặp lại.
 
-Lời khuyên mình thấy đáng giá nhất trong bài gốc: file gốc **chỉ nên chứa con trỏ và những cái bẫy quan trọng**, phần còn lại sẽ thành nhiễu. `AGENTS.md` của KD Code làm khá đúng điều này. Ví dụ đoạn về Effect:
+### Pattern 1: làm codebase dễ tìm đường
 
-```md
-Before writing any Effect code, first read `node_modules/effect/AGENTS.md`
-**completely**, and follow the links in the file when required.
-```
+Claude giúp được tới đâu bị giới hạn bởi việc nó tìm đúng ngữ cảnh tới đâu. Nạp quá nhiều vào mỗi phiên thì hiệu năng giảm. Quá ít thì Claude đi mò. Các đội hiệu quả nhất đầu tư từ đầu để codebase "đọc được" với Claude:
 
-File không giải thích Effect. Nó chỉ chỗ. Tài liệu thật nằm trong `node_modules`, đúng phiên bản đang cài, và chỉ được đọc khi agent sắp viết code Effect. Đây đúng là cách "agent tự tìm" phát huy: mình chỉ cần đặt biển chỉ đường.
+- **CLAUDE.md gọn và chia tầng.** Claude nạp chúng cộng dồn khi đi sâu vào cây thư mục. File gốc chỉ nên có con trỏ và những cái bẫy quan trọng. Thêm gì nữa sẽ thành nhiễu.
+- **Khởi động Claude ở thư mục con thay vì ở gốc repo.** Nghe ngược với thói quen monorepo, nhưng Claude tự đi ngược lên cây thư mục và nạp mọi CLAUDE.md trên đường, nên ngữ cảnh ở gốc không mất.
+- **Lệnh test và lint riêng cho từng thư mục.** Chạy cả bộ test khi chỉ sửa một service sẽ timeout và phí context vào output không liên quan. CLAUDE.md ở thư mục con nên ghi lệnh áp dụng cho phần đó. Với monorepo ngôn ngữ biên dịch có phụ thuộc chằng chịt giữa các thư mục, việc này khó hơn và có thể cần cấu hình build riêng.
+- **Loại file sinh ra, file build và code bên thứ ba.** Commit luật `permissions.deny` trong `.claude/settings.json` để cả đội có cùng cấu hình mà không ai phải tự chỉnh. Ai làm việc với chính code generator thì ghi đè trong cấu hình local, không ảnh hưởng người khác.
+- **Bản đồ codebase khi cấu trúc thư mục không tự nói lên được.** Một file markdown nhỏ ở gốc, mỗi thư mục cấp đầu một dòng mô tả, cho Claude một mục lục để đọc trước khi mở file. Repo có hàng trăm thư mục cấp đầu thì chia tầng: file gốc chỉ tả cấp cao nhất, CLAUDE.md ở thư mục con tả cấp tiếp theo. Trường hợp đơn giản thì `@` nhắc thẳng file hoặc thư mục cần đọc là đủ.
+- **Chạy LSP để tìm theo symbol thay vì theo chuỗi.** `grep` một tên hàm phổ biến có thể ra hàng nghìn kết quả, và Claude tốn context mở từng file để lọc. LSP chỉ trả về tham chiếu tới đúng symbol đó, nên việc lọc xảy ra trước khi Claude đọc gì. Cần cài plugin code intelligence cho ngôn ngữ của bạn và binary language server tương ứng.
 
-`AGENTS.md` của trang này thì có vấn đề. Trong 50 dòng, khoảng 17 dòng là luật văn phong viết blog: không dùng gạch ngang dài, không dùng cấu trúc "không phải X, mà là Y", xưng "mình". Luật hay, nhưng chúng được nạp vào **mọi phiên**, kể cả khi agent chỉ sửa một dòng CSS. Theo đúng tinh thần bài gốc, phần này nên ra khỏi file gốc.
+Bài cũng thừa nhận giới hạn: với codebase hàng trăm nghìn thư mục, hàng triệu file, hoặc legacy không dùng git, cách CLAUDE.md chia tầng vẫn có thể không đủ. Anthropic hẹn nói về những trường hợp này ở các bài sau trong loạt.
 
-### Hooks: phần mình còn thiếu
+### Pattern 2: dọn CLAUDE.md khi model thay đổi
 
-Chưa repo nào của mình có hook. Mọi kiểm tra cứng đang nằm ở CI: KD Code chạy `npm run check` (format, typecheck, test), trang này chặn mọi PR có trang nào dưới 100 điểm Lighthouse.
+Đây là phần mình thấy ít người nhắc nhất. Hướng dẫn viết cho model hiện tại có thể **cản** model sau.
 
-CI bắt lỗi, nhưng bắt muộn. Agent đã mở PR, CI đỏ, rồi mới sửa. Bài gốc nói hook ép luật **một cách tất định**, ổn định hơn việc trông vào agent nhớ một dòng hướng dẫn. Mình nhìn lại hai file `AGENTS.md` và thấy ngay hai luật kiểu "nhớ thì làm":
+Ví dụ trong bài: một luật trong CLAUDE.md bắt chia mọi refactor thành từng thay đổi một file. Nó giúp model cũ không lạc hướng, nhưng sẽ chặn model mới làm thay đổi phối hợp nhiều file, việc model mới đã làm tốt.
 
-- KD Code: "chạy `npm run format` trước khi xong việc".
-- Trang này: "không dùng gạch ngang dài trong bài viết".
+Skill và hook dựng ra để bù cho giới hạn của model hay của chính Claude Code cũng vậy. Bài kể một hook chặn mọi lần ghi file để ép chạy `p4 edit` trong codebase dùng Perforce. Khi Claude Code có chế độ Perforce sẵn, hook đó thành thừa.
 
-Cả hai đều là việc một script làm tốt hơn mô hình ngôn ngữ. Hook `PostToolUse` chạy sau mỗi lần agent sửa file, nên lỗi được sửa ngay trong lượt đó. Cấu hình cụ thể mình để ở phần **Mở rộng**.
+Lời khuyên: xem lại cấu hình **3 đến 6 tháng một lần**, và mỗi khi có model mới ra mà kết quả có vẻ chững lại.
 
-Bài gốc còn gợi ý một cách dùng hook mà mình chưa nghĩ tới: hook lúc **kết thúc phiên** để agent tự nhìn lại và đề xuất sửa file ngữ cảnh, khi mọi thứ còn mới. Cách này biến harness thành thứ tự tốt lên thay vì chỉ để chặn lỗi.
+### Pattern 3: giao trách nhiệm quản lý Claude Code
 
-### Skills: nạp kiến thức khi cần
+Cấu hình kỹ thuật thôi chưa đủ để mọi người dùng. Các tổ chức làm tốt đầu tư cả vào tầng tổ chức.
 
-Skill giải quyết đúng vấn đề của file ngữ cảnh: kiến thức chuyên sâu chỉ được nạp khi việc cần tới. KD Code có một skill `effect-ts`, kéo từ repo `Effect-TS/skills` và khoá phiên bản bằng `skills-lock.json` (có hash). Skill nằm ở `.agents/skills/`, còn `.claude/skills/effect-ts` là symlink trỏ về đó, nên Claude và các agent khác dùng chung một bản.
+Những đợt triển khai lan nhanh nhất đều có một khoản đầu tư hạ tầng **trước khi mở rộng**. Một nhóm nhỏ, có khi chỉ một người, nối sẵn đồ nghề để lần đầu dev dùng Claude là đã khớp với quy trình. Ở một công ty, vài kỹ sư làm sẵn bộ plugin và MCP có từ ngày đầu. Ở công ty khác, cả một đội chuyên quản lý công cụ AI coding dựng xong hạ tầng trước. Cả hai trường hợp, lần đầu dùng, dev làm được việc ngay, và việc dùng lan ra từ đó.
 
-Với trang này, phần văn phong blog ở trên là ứng viên số một để chuyển thành skill: agent chỉ nạp khi viết hoặc sửa bài trong `src/content/blog/`.
+Các nhóm làm việc này thường nằm dưới bộ phận developer experience hoặc developer productivity. Một vai trò mới đang xuất hiện là **agent manager**: nửa PM nửa kỹ sư, chuyên quản lý hệ sinh thái Claude Code. Tổ chức chưa có đội riêng thì tối thiểu cần một **DRI** (người chịu trách nhiệm trực tiếp): có quyền quyết định settings, chính sách permission, marketplace plugin, quy ước CLAUDE.md, và có trách nhiệm giữ chúng luôn cập nhật.
 
-### Plugins: chưa cần, nhưng hiểu vì sao có
+Phong trào tự phát từ dưới lên tạo hứng khởi, nhưng dễ phân mảnh nếu không ai gom lại thứ đang chạy tốt. Không có người làm việc đó, kiến thức nằm trong đầu vài người và việc dùng sẽ chững lại.
 
-Plugin gói skill, hook và cấu hình MCP thành một thứ cài được, để dev mới vào ngày đầu đã có cùng bộ đồ nghề với người cũ. Mình làm một mình nên chưa cần. `skills-lock.json` là phiên bản nhỏ của cùng ý tưởng: thứ đang chạy tốt được ghi lại và tái tạo được, không nằm trong đầu một người.
+Ở tổ chức lớn, nhất là ngành có quản lý chặt, câu hỏi quản trị xuất hiện sớm: ai kiểm soát skill và plugin nào được dùng, làm sao để hàng nghìn kỹ sư không tự làm lại cùng một thứ, làm sao để code do AI viết đi qua cùng quy trình review như code người viết. Bài gợi ý bắt đầu với một bộ skill được duyệt sẵn, quy trình code review bắt buộc, quyền truy cập hạn chế, rồi mở rộng dần khi đã tin tưởng. Các đợt triển khai suôn sẻ nhất thường lập nhóm liên phòng ban từ sớm, gồm kỹ sư, bảo mật thông tin và quản trị, để cùng đặt yêu cầu và lộ trình.
 
-### MCP: nối agent với thế giới ngoài repo
+## Khi nào lời khuyên này cần điều chỉnh
 
-KD Code có setting `kdCode.mcpServers`. Extension đọc nó và truyền danh sách MCP server vào mỗi phiên ACP mới, nên agent nào cắm vào cũng có cùng bộ tool. Setting này chỉ đặt được ở phạm vi máy, để một repo lạ không thể tự khai báo MCP server chạy trên máy bạn.
-
-### LSP: ví dụ rõ nhất mình tìm được
-
-Bài gốc nói: `grep` một tên hàm phổ biến trong codebase lớn trả về hàng nghìn kết quả, agent tốn context mở từng file để lọc. LSP chỉ trả về những chỗ trỏ tới đúng symbol đó.
-
-Mình thử ngay trên KD Code. Chuỗi dịch giao diện dùng một hàm tên `t`:
-
-```bash
-$ grep -roE '\bt\(' src | wc -l
-895
-$ grep -rlE '\bt\(' src | wc -l
-79
-```
-
-895 chỗ trong 79 file. Nhưng đó là **hai hàm `t` khác nhau**: phía extension dùng `t()` từ `src/i18n.ts`, phía webview dùng `t` lấy từ `useL10n()`. Riêng `src/ui/` đã chiếm 624 chỗ. Hỏi agent "đổi chữ ký hàm `t` của extension" mà chỉ có `grep`, nó phải tự lọc ra khoảng 270 chỗ nằm ngoài `src/ui/`. "Find all references" của language server trả đúng danh sách đó ngay.
-
-KD Code đã có một nửa của chuyện này: gõ `@` trong ô chat để gắn lỗi (problems) từ language server của VS Code vào prompt. Nửa còn lại là để agent tự gọi "go to definition", "find references". Với Claude Code, việc đó cần cài plugin code intelligence cho TypeScript và binary language server tương ứng. Mình chưa bật, và đây là thứ mình sẽ thử tiếp.
-
-### Subagent: tách tìm hiểu khỏi sửa
-
-Subagent là một phiên Claude riêng, có context window riêng, làm xong chỉ trả kết quả về. Bài gốc kể vài đội cho một subagent chỉ đọc đi vẽ bản đồ một phân hệ, ghi ra file, rồi agent chính mới sửa với bức tranh đầy đủ.
-
-Mình làm việc theo kiểu gần giống ở mức thô hơn. Khi [làm lại trang này trong 3 ngày](/blog/revamping-my-site-with-ai-agents/), mỗi việc là một thread Claude Code riêng, chạy song song. Còn trong KD Code, [Best-of-N](/blog/why-i-built-kd-code/) gửi một prompt cho nhiều agent, mỗi agent một git worktree. Cả hai đều dựa trên cùng ý: mỗi agent một context sạch, mình chỉ nhìn kết quả.
-
-## File ngữ cảnh cũng hết hạn
-
-Phần mình thấy ít người nói tới: luật viết cho model hôm nay có thể cản model ngày mai. Bài gốc lấy ví dụ một luật bắt chia mọi refactor thành từng file một. Luật đó giúp model cũ, nhưng chặn model mới làm thay đổi xuyên nhiều file, việc nó đã làm tốt.
-
-`AGENTS.md` của KD Code có một dòng kiểu này:
-
-```md
-`@types/vscode` must not be newer than `engines.vscode`;
-it stays on 1.120 because 1.123 was never published.
-```
-
-Dòng này đúng và cần thiết hôm nay. Nhưng nó gắn với một sự kiện cụ thể, và sẽ sai ngay khi có bản `@types/vscode` mới. Nếu không ai dọn, agent sẽ tiếp tục tuân theo một luật đã hết lý do tồn tại.
-
-Bài gốc đề xuất xem lại cấu hình **3 đến 6 tháng một lần**, và mỗi khi có model mới mà kết quả không tốt lên. Mình sẽ chọn mốc 3 tháng, vì repo của mình đổi nhanh.
-
-## Ai chịu trách nhiệm
-
-Phần cuối của bài gốc nói về tổ chức: đợt triển khai nào lan nhanh thì đều có một người hoặc một nhóm nhỏ dựng sẵn đồ nghề trước khi mở cho cả công ty. Tối thiểu là một người chịu trách nhiệm (DRI) cho cấu hình Claude Code: permission, plugin, quy ước file ngữ cảnh.
-
-Ở repo cá nhân, người đó là mình. Ở một đội, mình nghĩ đây là việc nên được giao rõ ràng như việc giữ CI xanh. Nếu không, mỗi người tự viết một bộ prompt riêng, và kinh nghiệm tốt nằm mãi trong đầu vài người.
+Claude Code được thiết kế cho môi trường phần mềm "thông thường": kỹ sư là người đóng góp chính, repo dùng Git, code theo cấu trúc thư mục chuẩn. Phần lớn codebase lớn khớp mô hình này. Những trường hợp như game engine có nhiều file binary lớn, hệ thống quản lý phiên bản khác thường, hay người không phải kỹ sư cùng sửa code sẽ cần cấu hình thêm.
 
 :::advanced
-### Hai hook mình định thêm
+### Các ý trong bài trông thế nào trong file cấu hình
 
-Cả hai là hook `PostToolUse`, chạy sau mỗi lần agent dùng `Edit` hoặc `Write`. Hook nhận JSON qua stdin, đường dẫn file nằm ở `tool_input.file_path`.
+Phần này là ví dụ minh hoạ của mình cho một monorepo giả định, để dễ hình dung. Bài gốc không đưa code.
 
-KD Code, `.claude/settings.json`: tự format file vừa sửa, khỏi phải nhắc.
+**CLAUDE.md chia tầng.** File gốc chỉ có mục lục và bẫy chung, file ở thư mục service có lệnh riêng:
+
+```md
+<!-- CLAUDE.md (repo root) -->
+- services/: one folder per backend service, each has its own CLAUDE.md
+- web/: Next.js app
+- Never edit files under generated/; run `pnpm codegen` instead.
+```
+
+```md
+<!-- services/payments/CLAUDE.md -->
+- Test: `pnpm --filter payments test` (not the root suite)
+- Money is integer cents; never use floats.
+```
+
+Mở Claude Code trong `services/payments/`, nó vẫn nạp cả file gốc vì tự đi ngược lên cây thư mục.
+
+**Loại file sinh ra bằng `permissions.deny`**, commit trong `.claude/settings.json`:
+
+```json
+{
+  "permissions": {
+    "deny": ["Read(./dist/**)", "Read(./generated/**)", "Read(./vendor/**)"]
+  }
+}
+```
+
+**Hook format tất định**: chạy Prettier trên file vừa sửa sau mỗi lần Claude dùng `Edit` hoặc `Write`. Hook nhận JSON qua stdin, đường dẫn file nằm ở `tool_input.file_path`.
 
 ```json
 {
@@ -160,53 +184,15 @@ KD Code, `.claude/settings.json`: tự format file vừa sửa, khỏi phải nh
 }
 ```
 
-Trang này: chặn gạch ngang dài giữa câu trong bài viết. Với `PostToolUse`, exit code `2` đưa nội dung stderr về cho agent, nên nó thấy dòng vi phạm và sửa luôn trong lượt đó. Script được đăng ký giống hook ở trên, chỉ đổi `command` thành `"$CLAUDE_PROJECT_DIR"/.claude/hooks/no-em-dash.sh`.
+So với việc ghi "nhớ chạy Prettier" vào CLAUDE.md, hook này không bao giờ quên, và không tốn dòng nào trong file ngữ cảnh.
 
-```bash
-#!/usr/bin/env bash
-# .claude/hooks/no-em-dash.sh
-export LC_ALL=C.UTF-8 # grep -P needs a UTF-8 locale for \x{2014}
-f=$(jq -r '.tool_input.file_path')
-case "$f" in
-  *src/content/blog/*.md)
-    # U+2014 between two words; table cells holding a lone dash are fine.
-    if grep -nP '\w \x{2014} \w' "$f" >&2; then
-      echo "Em dash in prose: split the sentence or use a comma, colon or parentheses." >&2
-      exit 2
-    fi ;;
-esac
-exit 0
-```
+### Vì sao grep không đủ ở codebase lớn
 
-Mình viết `\x{2014}` thay vì ký tự thật, để chính file script không vi phạm luật nó kiểm tra. Trên Windows, `jq` cài được qua Scoop.
-
-### Loại file sinh ra khỏi tầm tìm kiếm
-
-Bài gốc gợi ý dùng `permissions.deny` trong `.claude/settings.json` (được commit) để agent không đọc file build và file sinh ra. Với trang này là thư mục build, type sinh ra và báo cáo Lighthouse:
-
-```json
-{
-  "permissions": {
-    "deny": ["Read(./dist/**)", "Read(./.astro/**)", "Read(./.lighthouseci/**)"]
-  }
-}
-```
-
-`.lighthouseci/` đáng chú ý nhất: mỗi lần chạy Lighthouse CI sinh ra nhiều báo cáo JSON rất to. Một lần `grep` lỡ quét vào đó là tốn context vô ích.
-
-### Tách luật văn phong thành skill
-
-Phần "Blog Writing Style" trong `AGENTS.md` sẽ chuyển sang `.claude/skills/blog-writing/SKILL.md`. Trường `description` trong frontmatter quyết định khi nào skill được nạp, nên mình sẽ ghi rõ "dùng khi viết hoặc sửa file trong `src/content/blog/`". File gốc chỉ giữ lại một dòng trỏ tới skill.
-
-Codex và OpenCode không đọc `.claude/skills/`. Nên mình sẽ làm giống KD Code: đặt skill ở `.agents/skills/` và symlink sang `.claude/skills/`.
+Giả sử repo có một hàm dịch chuỗi tên `t`. `grep` tìm `t(` sẽ ra mọi lời gọi của mọi hàm tên `t`, mọi biến tên `t` được gọi như hàm, và cả chỗ nằm trong comment. Nếu frontend và backend mỗi bên có một hàm `t` riêng, Claude phải mở từng file để biết lời gọi nào thuộc hàm nào. "Find all references" của language server biết ngay, vì nó hiểu import và kiểu dữ liệu.
 :::
 
-## Câu trả lời ngắn khi ai đó hỏi về AI trong quy trình phát triển
+## Mình rút ra gì
 
-Đọc xong bài này, câu trả lời của mình gọn hơn trước:
+Điều mình nhớ nhất sau khi đọc: chất lượng làm việc với agent phụ thuộc nhiều vào **việc chuẩn bị ngữ cảnh** hơn là chọn model nào. Và phần chuẩn bị đó cần được bảo trì như code: gọn, chia tầng, có người chịu trách nhiệm, và dọn lại khi model thay đổi.
 
-> Model viết code, nhưng chất lượng đến từ harness quanh nó: file ngữ cảnh chỉ đường, hook và CI ép luật, skill nạp kiến thức khi cần, LSP và MCP cho agent nhìn đúng thứ cần nhìn. Việc của mình là dựng và giữ harness đó, rồi duyệt kết quả.
-
-Bài gốc dài 18 phút đọc và có cả bảng so sánh các thành phần, đáng đọc trọn: [How Claude Code works in large codebases](https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start).
-
-Bản nháp bài này do Claude Code viết trong chính repo của trang, theo đúng `AGENTS.md` mình nhắc ở trên. Mình đọc lại và duyệt trước khi đăng.
+Bài gốc có thêm sơ đồ các lớp mở rộng và bảng so sánh đầy đủ (gồm cả lỗi hay gặp với từng thành phần), đáng đọc trọn: [How Claude Code works in large codebases](https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start).
