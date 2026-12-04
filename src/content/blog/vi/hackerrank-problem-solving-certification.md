@@ -3,7 +3,7 @@ title: "Chứng chỉ Problem Solving HackerRank: 4 kỹ thuật cần nắm cho
 seoTitle: "Chứng chỉ Problem Solving HackerRank: 4 kỹ thuật cần nắm"
 description: "Ghi chép sau khi đạt hai chứng chỉ Problem Solving của HackerRank (Basic, Intermediate): bốn kỹ thuật thuật toán hay gặp, mỗi kỹ thuật một bài luyện tự viết kèm lời giải TypeScript, cách ước lượng độ phức tạp từ giới hạn đề và checklist trước khi nộp."
 pubDate: 2026-12-04T16:00:00+07:00
-tags: [dsa, algorithms, hackerrank, certification, interview]
+tags: [dsa, algorithms, hackerrank, certification]
 ---
 
 :::tldr
@@ -14,7 +14,7 @@ tags: [dsa, algorithms, hackerrank, certification, interview]
 - Trước khi nộp: kiểu số đủ lớn (tràn số là lỗi hay gặp nhất), trường hợp biên, và đúng định dạng output.
 :::
 
-Sau [ba chứng chỉ SQL](/blog/hackerrank-sql-certification/), mình thi tiếp mảng Problem Solving của HackerRank. Lý do vẫn như cũ: mình đang nhắm cả vị trí Fullstack lẫn Frontend, và nhiều vòng phỏng vấn vẫn có bài thuật toán. Một chứng chỉ có link xác thực là bằng chứng gọn hơn câu "mình có luyện LeetCode".
+Sau [ba chứng chỉ SQL](/blog/hackerrank-sql-certification/), mình thi tiếp mảng Problem Solving của HackerRank. Lần này mục đích là tự kiểm tra năng lực: đã lâu mình không giải bài thuật toán trong giới hạn thời gian, và muốn biết mình thật sự đang ở mức nào. Bài thi chấm tự động bằng test ẩn, nên kết quả khá khách quan.
 
 Mình đạt cả hai cấp:
 
@@ -275,6 +275,6 @@ Mình chọn C vì quen hồi đi học và chạy nhanh. Đổi lại phải t�
 
 ## Hai chứng chỉ này có đáng không
 
-Với mình thì có. Phần lớn công việc frontend hằng ngày không cần Fenwick Tree, và mình không giả vờ là có. Nhưng ôn cho bài thi buộc mình quay lại thói quen đọc giới hạn, ước lượng độ phức tạp và nghĩ về trường hợp biên trước khi code. Đó cũng là thứ người phỏng vấn muốn thấy khi đưa một bài thuật toán.
+Với mình thì có. Phần lớn công việc frontend hằng ngày không cần Fenwick Tree, và mình không giả vờ là có. Nhưng ôn cho bài thi buộc mình quay lại thói quen đọc giới hạn, ước lượng độ phức tạp và nghĩ về trường hợp biên trước khi code.
 
-Nó không thay được kinh nghiệm thiết kế hệ thống hay làm sản phẩm thật. Nhưng cùng với [ba chứng chỉ SQL](/blog/hackerrank-sql-certification/), giờ mình có năm link xác thực để gắn vào CV, và mỗi cái đều có bài ghi chép đi kèm.
+Nó không thay được kinh nghiệm thiết kế hệ thống hay làm sản phẩm thật. Nhưng cùng với [ba chứng chỉ SQL](/blog/hackerrank-sql-certification/), giờ mình biết khá rõ mình đang vững ở đâu và cần luyện thêm ở đâu, và mỗi lần thi đều có bài ghi chép đi kèm để ôn lại.
