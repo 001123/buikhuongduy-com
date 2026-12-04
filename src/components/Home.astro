@@ -54,7 +54,7 @@ const simpleOtpGifAlt =
 ---
 
 <div transition:name="content-home" transition:animate={contentAnim}>
-  <!-- Section 1: Hero + AI-Native Isometric Studio + Impact Metrics + Interactive Profile -->
+  <!-- Section 1: Hero + AI-Native Isometric Studio + Impact Metrics -->
   <section data-hero-section aria-label={t("site.name")} class="relative overflow-hidden border-b border-border">
     <div class="relative mx-auto max-w-6xl px-5 pt-5 pb-8 sm:px-8 sm:pt-6 sm:pb-10">
       <!-- Hero Identity + Primary CTAs -->
@@ -132,11 +132,6 @@ const simpleOtpGifAlt =
             ))
           }
         </div>
-      </div>
-
-      <!-- Engineering Profile Card (moved below studio & metrics for clear above-the-fold hierarchy) -->
-      <div class="cv-auto mt-5 sm:mt-6">
-        <HeroCard />
       </div>
     </div>
   </section>
@@ -217,6 +212,13 @@ const simpleOtpGifAlt =
       </section>
     )
   }
+
+  <!-- Section: Engineering Tech Radar & Stack -->
+  <section aria-label="Tech Radar & Stack" class="cv-auto border-t border-border bg-bg">
+    <div class="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-14">
+      <HeroCard />
+    </div>
+  </section>
 
   <!-- Section: Interactive Spotlight Bento Grid (Workshop Stage on matte surface band) -->
   <section aria-labelledby="home-projects" data-projects-scope class="cv-auto border-y border-border bg-surface/80 dark:bg-surface/75">
