@@ -14,7 +14,7 @@ tags: [dsa, algorithms, hackerrank, certification]
 - Before submitting: a number type that is big enough (overflow is the most common bug), edge cases, and the exact output format.
 :::
 
-After [the three SQL certificates](/en/blog/hackerrank-sql-certification/), I moved on to HackerRank's Problem Solving track. A certificate with a verification link is a tidier signal than "I practise on LeetCode".
+After [the three SQL certificates](/en/blog/hackerrank-sql-certification/), I moved on to HackerRank's Problem Solving track. This time the goal was to check my own skills: it had been a while since I solved algorithm problems against a clock, and I wanted to know where I actually stand. The tests are graded automatically by hidden cases, so the result is fairly objective.
 
 I passed both levels:
 
@@ -277,4 +277,4 @@ I chose C because I knew it from university and it runs fast. In exchange, a few
 
 For me, yes. Most day-to-day frontend work doesn't need a Fenwick Tree, and I won't pretend it does. But preparing for the tests forced me back into the habits of reading constraints, estimating complexity and thinking about edge cases before writing code.
 
-It doesn't replace experience designing systems or shipping real products. But together with [the three SQL certificates](/en/blog/hackerrank-sql-certification/), I now have five verification links on my CV, each with a write-up behind it.
+It doesn't replace experience designing systems or shipping real products. But together with [the three SQL certificates](/en/blog/hackerrank-sql-certification/), I now have a clear picture of where I am solid and where I need more practice, and each test has a write-up to review from.
