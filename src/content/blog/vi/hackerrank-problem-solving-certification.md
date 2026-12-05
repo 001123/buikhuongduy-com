@@ -14,7 +14,7 @@ tags: [dsa, algorithms, hackerrank, certification]
 - Trước khi nộp: kiểu số đủ lớn (tràn số là lỗi hay gặp nhất), trường hợp biên, và đúng định dạng output.
 :::
 
-Sau [ba chứng chỉ SQL](/blog/hackerrank-sql-certification/), mình thi tiếp mảng Problem Solving của HackerRank. Lần này mục đích là tự kiểm tra năng lực: đã lâu mình không giải bài thuật toán trong giới hạn thời gian, và muốn biết mình thật sự đang ở mức nào. Bài thi chấm tự động bằng test ẩn, nên kết quả khá khách quan.
+Sau [ba chứng chỉ SQL](/blog/hackerrank-sql-certification/), mình thi tiếp mảng Problem Solving của HackerRank. Mục đích vẫn là tự kiểm tra năng lực: đã lâu mình không giải bài thuật toán trong giới hạn thời gian, và muốn biết mình thật sự đang ở mức nào. Bài thi chấm tự động bằng test ẩn, nên kết quả khá khách quan.
 
 Mình đạt cả hai cấp:
 

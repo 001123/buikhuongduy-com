@@ -3,7 +3,7 @@ title: "HackerRank SQL Certification: Six Problem Patterns from Basic to Advance
 seoTitle: "HackerRank SQL Certification: 6 Problem Patterns to Know"
 description: "Notes after earning all three HackerRank SQL certificates (Basic, Intermediate, Advanced): the six problem patterns that come up, one self-written practice problem per pattern with a MySQL solution, how to check against sample data, and the traps that cost points."
 pubDate: 2026-12-03T12:00:00+07:00
-tags: [sql, mysql, hackerrank, certification, interview]
+tags: [sql, mysql, hackerrank, certification]
 ---
 
 :::tldr
@@ -14,7 +14,7 @@ tags: [sql, mysql, hackerrank, certification, interview]
 - Before submitting: right number of columns, right sort order, joins that do not duplicate rows, rounding in the right place. Run the sample data, but never bend the logic to match a sample.
 :::
 
-After years of front-end work, most of the SQL I touched went through an ORM. Now I am also aiming for Fullstack roles, so I wanted concrete proof that I can write SQL by hand. HackerRank offers three free SQL certificates, taken online and graded automatically. I took all three, one after another, and passed each.
+I have used SQL for many years. This time I took HackerRank's three SQL certificates to check my own skills: how well do I write queries by hand against a clock, graded by hidden test cases? All three are free, taken online and graded automatically. I took them one after another and passed each.
 
 My verification links:
 
@@ -384,6 +384,6 @@ INSERT INTO parking_log VALUES
 
 ## Are the three certificates worth it
 
-For me, yes, because the goal was specific: show that I can write SQL without an ORM. The tests are free, and each certificate has a verification link I can put on my CV.
+For me, yes, because the goal was specific: check my SQL skills under time pressure, against hidden tests that grade objectively. The tests are free, and each certificate has a verification link.
 
-They do not replace experience designing schemas, adding indexes or reading `EXPLAIN` on real data. That part takes real projects. But after these six patterns, a query that joins four or five tables no longer slows me down.
+They do not replace experience designing schemas, adding indexes or reading `EXPLAIN` on real data. Only real projects teach that. But as a compact refresher on JOIN, GROUP BY, HAVING and pivoting, these six patterns were worth the time.

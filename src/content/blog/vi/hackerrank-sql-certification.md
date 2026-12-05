@@ -3,7 +3,7 @@ title: "Chứng chỉ SQL HackerRank: 6 dạng bài từ Basic đến Advanced"
 seoTitle: "Chứng chỉ SQL HackerRank: 6 dạng bài cần biết"
 description: "Ghi chép sau khi lấy đủ ba chứng chỉ SQL của HackerRank (Basic, Intermediate, Advanced): sáu dạng bài thường gặp, mỗi dạng một bài luyện tự viết kèm lời giải MySQL, cách đối chiếu dữ liệu mẫu và những bẫy dễ mất điểm."
 pubDate: 2026-12-03T12:00:00+07:00
-tags: [sql, mysql, hackerrank, certification, interview]
+tags: [sql, mysql, hackerrank, certification]
 ---
 
 :::tldr
@@ -14,7 +14,7 @@ tags: [sql, mysql, hackerrank, certification, interview]
 - Trước khi nộp: đúng số cột, đúng thứ tự sắp xếp, JOIN không nhân bản dòng, làm tròn đúng chỗ. Chạy dữ liệu mẫu, nhưng đừng sửa logic chỉ để khớp mẫu.
 :::
 
-Làm frontend lâu năm, phần lớn SQL mình đụng tới đều đi qua ORM. Giờ mình nhắm cả vị trí Fullstack, nên muốn có một bằng chứng cụ thể là mình viết SQL tay được. HackerRank có sẵn ba chứng chỉ SQL miễn phí, thi online, chấm tự động. Mình thi lần lượt cả ba và đều đạt.
+Mình dùng SQL đã nhiều năm. Lần này mình thi ba chứng chỉ SQL của HackerRank để tự kiểm tra lại năng lực: viết query tay trong giới hạn thời gian, chấm bằng bộ test ẩn thì mình đang ở mức nào. Cả ba đều miễn phí, thi online, chấm tự động. Mình thi lần lượt cả ba và đều đạt.
 
 Link xác thực của mình:
 
@@ -384,6 +384,6 @@ INSERT INTO parking_log VALUES
 
 ## Ba chứng chỉ có đáng không
 
-Với mình thì có, vì mục tiêu rất cụ thể: chứng minh mình viết được SQL không cần ORM. Thi miễn phí, và mỗi chứng chỉ có link xác thực để gắn vào CV.
+Với mình thì có, vì mục tiêu rất cụ thể: tự kiểm tra kỹ năng SQL dưới áp lực thời gian, với bộ test ẩn chấm khách quan. Thi miễn phí, và mỗi chứng chỉ có link xác thực.
 
-Nó không thay được kinh nghiệm thiết kế schema, đánh index hay đọc `EXPLAIN` trên dữ liệu thật. Phần đó phải luyện tiếp bằng dự án thật. Nhưng sau sáu dạng bài này, mình đọc một câu query bốn, năm bảng JOIN mà không còn ngại nữa.
+Nó không thay được kinh nghiệm thiết kế schema, đánh index hay đọc `EXPLAIN` trên dữ liệu thật. Phần đó chỉ có dự án thật mới dạy được. Nhưng để rà lại nền tảng JOIN, GROUP BY, HAVING và pivot một cách gọn gàng, sáu dạng bài này khá đáng thời gian.
