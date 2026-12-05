@@ -3,8 +3,8 @@ title: "Lời xin lỗi từ HackerRank, chương mới của phỏng vấn kỹ
 seoTitle: "Lời xin lỗi từ HackerRank, chương mới của phỏng vấn"
 description: "CEO HackerRank vừa viết thư xin lỗi vì đã góp phần biến phỏng vấn kỹ thuật thành nhiều tháng cày thuật toán, và chuyển sang chấm điểm bằng task thật trong repo cùng một AI interviewer tên Chakra. Đây là góc nhìn của mình, một ứng viên đang đi phỏng vấn, về vai trò của AI trong quy trình làm phần mềm."
 pubDate: 2026-12-03T13:30:00+07:00
-category: ai
-tags: [ai, career, interview, agents]
+category: hackerrank
+tags: [ai, hackerrank, career, interview, agents]
 ---
 
 :::tldr

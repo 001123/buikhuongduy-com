@@ -3,6 +3,7 @@ title: "HackerRank REST API Certification: Pagination, Letting the Server Count,
 seoTitle: "HackerRank REST API Certification: Techniques to Know"
 description: "Notes after earning HackerRank's REST API (Intermediate) certificate: three techniques for calling paginated APIs in JavaScript, one self-written practice problem each running on a local mock API, common bugs and a checklist before submitting."
 pubDate: 2026-12-05T14:00:00+07:00
+category: hackerrank
 tags: [rest-api, javascript, nodejs, hackerrank, certification]
 ---
 

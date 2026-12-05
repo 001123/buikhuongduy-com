@@ -3,6 +3,7 @@ title: "Chứng chỉ JavaScript HackerRank: 4 kỹ thuật cần nắm cho Basi
 seoTitle: "Chứng chỉ JavaScript HackerRank: 4 kỹ thuật cần nắm"
 description: "Ghi chép sau khi đạt hai chứng chỉ JavaScript của HackerRank (Basic, Intermediate): gọi REST API có phân trang, class quản lý dữ liệu và ném lỗi, hai request phụ thuộc nhau, quản lý chỗ trống cố định. Mỗi kỹ thuật một bài luyện tự viết, kèm checklist trước khi nộp."
 pubDate: 2026-12-05T12:00:00+07:00
+category: hackerrank
 tags: [javascript, nodejs, hackerrank, certification]
 ---
 

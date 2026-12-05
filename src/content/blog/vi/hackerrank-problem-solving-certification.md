@@ -3,6 +3,7 @@ title: "Chứng chỉ Problem Solving HackerRank: 4 kỹ thuật cần nắm cho
 seoTitle: "Chứng chỉ Problem Solving HackerRank: 4 kỹ thuật cần nắm"
 description: "Ghi chép sau khi đạt hai chứng chỉ Problem Solving của HackerRank (Basic, Intermediate): bốn kỹ thuật thuật toán hay gặp, mỗi kỹ thuật một bài luyện tự viết kèm lời giải TypeScript, cách ước lượng độ phức tạp từ giới hạn đề và checklist trước khi nộp."
 pubDate: 2026-12-04T16:00:00+07:00
+category: hackerrank
 tags: [dsa, algorithms, hackerrank, certification]
 ---
 

@@ -3,6 +3,7 @@ title: "HackerRank SQL Certification: Six Problem Patterns from Basic to Advance
 seoTitle: "HackerRank SQL Certification: 6 Problem Patterns to Know"
 description: "Notes after earning all three HackerRank SQL certificates (Basic, Intermediate, Advanced): the six problem patterns that come up, one self-written practice problem per pattern with a MySQL solution, how to check against sample data, and the traps that cost points."
 pubDate: 2026-12-03T12:00:00+07:00
+category: hackerrank
 tags: [sql, mysql, hackerrank, certification]
 ---
 
