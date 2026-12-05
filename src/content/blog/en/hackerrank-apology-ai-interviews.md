@@ -3,8 +3,8 @@ title: "HackerRank's Apology, a New Chapter for Technical Interviews"
 seoTitle: "HackerRank's Apology, a New Chapter for Tech Interviews"
 description: "HackerRank's CEO wrote an apology for helping turn technical interviews into months of algorithm grinding, and announced scoring based on real repo tasks with an AI interviewer called Chakra. Here is my view, as a candidate who is interviewing right now, on the role of AI in building software."
 pubDate: 2026-12-03T13:30:00+07:00
-category: ai
-tags: [ai, career, interview, agents]
+category: hackerrank
+tags: [ai, hackerrank, career, interview, agents]
 ---
 
 :::tldr

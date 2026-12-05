@@ -3,6 +3,7 @@ title: "Chứng chỉ REST API HackerRank: phân trang, để server đếm hộ
 seoTitle: "Chứng chỉ REST API HackerRank: các kỹ thuật cần nắm"
 description: "Ghi chép sau khi đạt chứng chỉ REST API (Intermediate) của HackerRank: ba kỹ thuật gọi API phân trang bằng JavaScript, mỗi kỹ thuật một bài luyện tự viết chạy trên mock API cục bộ, các lỗi hay gặp và checklist trước khi nộp."
 pubDate: 2026-12-05T14:00:00+07:00
+category: hackerrank
 tags: [rest-api, javascript, nodejs, hackerrank, certification]
 ---
 

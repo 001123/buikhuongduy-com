@@ -3,6 +3,7 @@ title: "HackerRank JavaScript Certification: 4 Techniques for Basic and Intermed
 seoTitle: "HackerRank JavaScript Certification: 4 Techniques"
 description: "Notes after earning both HackerRank JavaScript certificates (Basic, Intermediate): paginated REST calls, a Map-backed class that throws on bad input, two dependent requests, and fixed slots that get reused. One self-written practice problem per technique, plus a checklist before submitting."
 pubDate: 2026-12-05T12:00:00+07:00
+category: hackerrank
 tags: [javascript, nodejs, hackerrank, certification]
 ---
 

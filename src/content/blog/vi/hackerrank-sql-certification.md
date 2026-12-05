@@ -3,6 +3,7 @@ title: "Chứng chỉ SQL HackerRank: 6 dạng bài từ Basic đến Advanced"
 seoTitle: "Chứng chỉ SQL HackerRank: 6 dạng bài cần biết"
 description: "Ghi chép sau khi lấy đủ ba chứng chỉ SQL của HackerRank (Basic, Intermediate, Advanced): sáu dạng bài thường gặp, mỗi dạng một bài luyện tự viết kèm lời giải MySQL, cách đối chiếu dữ liệu mẫu và những bẫy dễ mất điểm."
 pubDate: 2026-12-03T12:00:00+07:00
+category: hackerrank
 tags: [sql, mysql, hackerrank, certification]
 ---
 

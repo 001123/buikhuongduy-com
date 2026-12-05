@@ -9,7 +9,7 @@ import type { Lang } from "../i18n/ui";
  *
  * Kept free of `astro:content` imports so `content.config.ts` and `astro.config.mjs` can use it.
  */
-export const categorySlugs = ["ai", "react", "nextjs", "typescript", "astro", "performance", "devops", "web-platform", "frontend-system-design"] as const;
+export const categorySlugs = ["ai", "react", "nextjs", "typescript", "astro", "performance", "devops", "web-platform", "frontend-system-design", "hackerrank"] as const;
 
 export type CategorySlug = (typeof categorySlugs)[number];
 
@@ -152,6 +152,20 @@ export const categories: Record<CategorySlug, Record<Lang, CategoryCopy>> = {
       title: "Front-end System Design Articles",
       description: "Front-end system design articles by Bui Khuong Duy: rendering, state management, networking, real-time, performance, reliability and client-side security.",
       intro: "How to design a front-end app from requirements to architecture: rendering, state, networking, performance, reliability and security. Useful for system design interviews and real projects alike.",
+    },
+  },
+  hackerrank: {
+    vi: {
+      name: "HackerRank",
+      title: "Bài viết về chứng chỉ HackerRank",
+      description: "Ghi chép của Bùi Khương Duy về các chứng chỉ HackerRank: SQL, Problem Solving, JavaScript, REST API kèm bài tập tự viết theo từng dạng bài.",
+      intro: "Mình làm các bài test chứng chỉ của HackerRank để tự kiểm tra lại kỹ năng. Bài về chứng chỉ ghi lại dạng bài gặp phải và bài tập tự viết để luyện, không đăng lại đề thật. Thêm vài ghi chép về chính HackerRank.",
+    },
+    en: {
+      name: "HackerRank",
+      title: "HackerRank Certification Articles",
+      description: "Bui Khuong Duy's notes on HackerRank certifications: SQL, Problem Solving, JavaScript and REST API, with self-written practice problems for each pattern.",
+      intro: "I take HackerRank certification tests to check my own skills. The certification posts cover the problem patterns with self-written practice problems, never the real test questions. Plus a few notes on HackerRank itself.",
     },
   },
 };

@@ -3,6 +3,7 @@ title: "HackerRank Problem Solving Certification: 4 Techniques for Basic and Int
 seoTitle: "HackerRank Problem Solving Certification: 4 Techniques"
 description: "Notes after earning both HackerRank Problem Solving certificates (Basic, Intermediate): four algorithm techniques that come up, one self-written practice problem per technique with a TypeScript solution, how to pick a complexity from the constraints, and a checklist before submitting."
 pubDate: 2026-12-04T16:00:00+07:00
+category: hackerrank
 tags: [dsa, algorithms, hackerrank, certification]
 ---
 
