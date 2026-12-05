@@ -66,14 +66,14 @@ async function countArticlesBy(author) {
     const res = await fetch(`${BASE}/articles?page=${page}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const body = await res.json();
-    totalPages = body.total_pages; // learn the real page count from the first response
+    totalPages = body.total_pages; // lấy số trang thật từ phản hồi đầu tiên
     count += body.data.filter((a) => a.author === author).length;
     page++;
   }
   return count;
 }
 
-await countArticlesBy('binh'); // 8, after 3 requests
+await countArticlesBy('binh'); // 8, sau 3 request
 ```
 
 Mẹo `totalPages = 1` ban đầu giúp vòng lặp chạy ít nhất một lần, rồi tự cập nhật con số thật. Không cần gọi riêng một request chỉ để hỏi số trang.
@@ -94,7 +94,7 @@ Bài luyện: class `Playlist`. `add(title, seconds)` thêm bài hát, thời l�
 
 ```js
 class Playlist {
-  #songs = new Map(); // title -> seconds
+  #songs = new Map(); // tên bài -> số giây
 
   add(title, seconds) {
     if (seconds <= 0) {
@@ -104,7 +104,7 @@ class Playlist {
   }
 
   remove(title) {
-    return this.#songs.delete(title); // true if it existed
+    return this.#songs.delete(title); // true nếu bài đó có trong danh sách
   }
 
   getSize() {
@@ -165,7 +165,7 @@ async function getOrderSummary(orderId) {
   if (orders.data.length === 0) return 'Order Not Found';
 
   const { customerId } = orders.data[0];
-  // Both requests only need customerId, so they can run at the same time.
+  // Hai request này chỉ cần customerId nên chạy song song được.
   const [customers, tickets] = await Promise.all([
     getJSON(`${BASE}/customers?id=${customerId}`),
     getJSON(`${BASE}/tickets?customerId=${customerId}`),
@@ -173,8 +173,8 @@ async function getOrderSummary(orderId) {
   return `${customers.data[0].city}: ${tickets.total} tickets`;
 }
 
-await getOrderSummary(7); // "Hue: 37 tickets", 3 requests
-await getOrderSummary(8); // "Order Not Found", 1 request
+await getOrderSummary(7); // "Hue: 37 tickets", 3 request
+await getOrderSummary(8); // "Order Not Found", chỉ 1 request
 ```
 
 Điểm đáng chú ý nhất là `tickets.total`. Khách này có 37 ticket chia trên 4 trang, nhưng không cần đọc trang nào cả. `total` đã là con số cần tìm. Nếu bạn viết `tickets.data.length`, kết quả là 10 (số ticket ở trang 1), và test ẩn sẽ bắt ngay. Trước khi viết vòng lặp phân trang, đọc lại phản hồi một lượt xem API đã tính sẵn cho mình chưa.
@@ -194,10 +194,10 @@ class LockerBank {
   }
 
   store(parcelId) {
-    const index = this.lockers.indexOf(null); // first free locker
+    const index = this.lockers.indexOf(null); // ngăn trống đầu tiên
     if (index === -1) return -1;
     this.lockers[index] = parcelId;
-    return index + 1; // lockers are numbered from 1
+    return index + 1; // ngăn đánh số từ 1
   }
 
   pickUp(parcelId) {
@@ -216,9 +216,9 @@ const bank = new LockerBank(3);
 bank.store('P-1');  // 1
 bank.store('P-2');  // 2
 bank.store('P-3');  // 3
-bank.store('P-4');  // -1, full
+bank.store('P-4');  // -1, đã đầy
 bank.pickUp('P-2'); // true
-bank.store('P-5');  // 2, reuses the freed locker
+bank.store('P-5');  // 2, dùng lại ngăn vừa trống
 ```
 
 | Thao tác | Ngăn 1 | Ngăn 2 | Ngăn 3 |
@@ -327,7 +327,7 @@ class MinHeap {
 
 class FastLockerBank {
   #free = new MinHeap();
-  #where = new Map(); // parcelId -> locker number
+  #where = new Map(); // parcelId -> số ngăn
 
   constructor(size) {
     for (let n = 1; n <= size; n++) this.#free.push(n);
