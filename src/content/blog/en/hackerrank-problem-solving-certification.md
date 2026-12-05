@@ -14,7 +14,7 @@ tags: [dsa, algorithms, hackerrank, certification]
 - Before submitting: a number type that is big enough (overflow is the most common bug), edge cases, and the exact output format.
 :::
 
-After [the three SQL certificates](/en/blog/hackerrank-sql-certification/), I moved on to HackerRank's Problem Solving track. This time the goal was to check my own skills: it had been a while since I solved algorithm problems against a clock, and I wanted to know where I actually stand. The tests are graded automatically by hidden cases, so the result is fairly objective.
+After [the three SQL certificates](/en/blog/hackerrank-sql-certification/), I moved on to HackerRank's Problem Solving track. The goal, again, was to check my own skills: it had been a while since I solved algorithm problems against a clock, and I wanted to know where I actually stand. The tests are graded automatically by hidden cases, so the result is fairly objective.
 
 I passed both levels:
 
