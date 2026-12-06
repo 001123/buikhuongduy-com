@@ -14,11 +14,11 @@ tags: [ai, hackerrank, career, interview, agents]
 - Mình đồng ý với hướng đi, nhưng chưa bỏ ôn thuật toán: thư không nói rõ tỉ trọng mới, và phần lớn công ty mình gặp vẫn hỏi kiểu cũ.
 :::
 
-Mấy tuần nay mình ôn phỏng vấn khá kỹ, trong đó có thi đủ 3 chứng chỉ SQL trên HackerRank: [Basic](https://www.hackerrank.com/certificates/a5f9606eb957), [Intermediate](https://www.hackerrank.com/certificates/53b4465723da) và [Advanced](https://www.hackerrank.com/certificates/859d96040442). Đậu cả 3 được vài hôm thì đọc được [thư của CEO HackerRank](https://www.hackerrank.com/writing/why-were-sorry), câu mở đầu là: "We're sorry we made you grind leetcode."
+Hiện giờ có một nghịch lý khá rõ. Đi làm thì dev viết code cùng agent mỗi ngày: giao việc, đọc diff, chạy test. Đi phỏng vấn thì vẫn ngồi một mình giải bài thuật toán trong 45 phút, không được dùng AI. Muốn qua vòng kỹ thuật, nhiều người vẫn phải dành vài tháng cày đề trên LeetCode hay HackerRank.
 
-Hơi buồn cười. Nhưng đọc hết thì mình thấy bức thư chạm đúng vào câu hỏi mình từng trả lời chưa tốt ở một buổi phỏng vấn gần đây: **AI đóng vai trò gì trong quy trình làm phần mềm, còn con người làm gì?**
+Đúng lúc đó, CEO HackerRank viết [một lá thư](https://www.hackerrank.com/writing/why-were-sorry) mở đầu bằng câu: "We're sorry we made you grind leetcode." Bức thư chạm đúng vào câu hỏi mà ứng viên nào bây giờ cũng nên trả lời được: **AI đóng vai trò gì trong quy trình làm phần mềm, còn con người làm gì?**
 
-Bài này tóm tắt thư nói gì, rồi đến phần mình nghĩ, từ phía người đang đi xin việc.
+Bài này tóm tắt thư nói gì, rồi đến phần mình nghĩ.
 
 ## Thư nói gì
 
