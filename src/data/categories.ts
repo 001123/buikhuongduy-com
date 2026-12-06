@@ -9,7 +9,7 @@ import type { Lang } from "../i18n/ui";
  *
  * Kept free of `astro:content` imports so `content.config.ts` and `astro.config.mjs` can use it.
  */
-export const categorySlugs = ["ai", "react", "nextjs", "typescript", "astro", "performance", "devops", "web-platform", "frontend-system-design", "hackerrank"] as const;
+export const categorySlugs = ["ai", "react", "nextjs", "typescript", "astro", "performance", "devops", "web-platform", "frontend-system-design", "hackerrank", "dsa"] as const;
 
 export type CategorySlug = (typeof categorySlugs)[number];
 
@@ -166,6 +166,20 @@ export const categories: Record<CategorySlug, Record<Lang, CategoryCopy>> = {
       title: "HackerRank Certification Articles",
       description: "Bui Khuong Duy's notes on HackerRank certifications: SQL, Problem Solving, JavaScript and REST API, with self-written practice problems for each pattern.",
       intro: "I take HackerRank certification tests to check my own skills. The certification posts cover the problem patterns with self-written practice problems, never the real test questions. Plus a few notes on HackerRank itself.",
+    },
+  },
+  dsa: {
+    vi: {
+      name: "DSA",
+      title: "Bài viết về cấu trúc dữ liệu và giải thuật (DSA)",
+      description: "Ghi chép của Bùi Khương Duy về cấu trúc dữ liệu và giải thuật: Big-O, mảng, hash table, cây, heap, đồ thị, các mẫu tư duy giải bài, kèm code TypeScript đã chạy thử.",
+      intro: "Mình rất thích DSA. Đây là chỗ mình ghi lại cấu trúc dữ liệu, giải thuật và các mẫu tư duy giải bài, viết bằng TypeScript và luôn chạy thử trước khi đăng.",
+    },
+    en: {
+      name: "DSA",
+      title: "Data Structures and Algorithms (DSA) Articles",
+      description: "Bui Khuong Duy's notes on data structures and algorithms: Big-O, arrays, hash tables, trees, heaps, graphs and problem-solving patterns, with tested TypeScript code.",
+      intro: "DSA is one of my favorite topics. This is where I write down data structures, algorithms and problem-solving patterns, in TypeScript, always run before publishing.",
     },
   },
 };

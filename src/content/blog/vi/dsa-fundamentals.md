@@ -3,6 +3,7 @@ title: "Căn bản DSA: Big-O, các cấu trúc dữ liệu cốt lõi và 5 m�
 seoTitle: "Căn bản DSA: Big-O, cấu trúc dữ liệu và giải thuật"
 description: "Ghi chép hệ thống lại cấu trúc dữ liệu và giải thuật (DSA) cho lập trình viên: đọc Big-O, mảng, danh sách liên kết, stack, queue, hash table, cây, heap, đồ thị, tìm kiếm, sắp xếp, BFS/DFS và 5 mẫu tư duy, kèm code TypeScript đã chạy thử."
 pubDate: 2026-12-06T00:30:00+07:00
+category: dsa
 tags: [dsa, algorithms, data-structures, big-o, typescript]
 ---
 

@@ -3,6 +3,7 @@ title: "DSA Fundamentals: Big-O, the Core Data Structures and 5 Problem-Solving 
 seoTitle: "DSA Fundamentals: Big-O, Data Structures and Algorithms"
 description: "A refresher on data structures and algorithms (DSA) for developers: reading Big-O, arrays, linked lists, stacks, queues, hash tables, trees, heaps, graphs, searching, sorting, BFS/DFS and 5 problem-solving patterns, with tested TypeScript code."
 pubDate: 2026-12-06T00:30:00+07:00
+category: dsa
 tags: [dsa, algorithms, data-structures, big-o, typescript]
 ---
 
