@@ -158,13 +158,13 @@ export const categories: Record<CategorySlug, Record<Lang, CategoryCopy>> = {
     vi: {
       name: "HackerRank",
       title: "Bài viết về chứng chỉ HackerRank",
-      description: "Ghi chép của Bùi Khương Duy về các chứng chỉ HackerRank: SQL, Problem Solving, JavaScript, REST API kèm bài tập tự viết theo từng dạng bài.",
+      description: "Ghi chép của Bùi Khương Duy về các chứng chỉ HackerRank: SQL, Problem Solving, JavaScript, REST API, Node.js kèm bài tập tự viết theo từng dạng bài.",
       intro: "Mình làm các bài test chứng chỉ của HackerRank để tự kiểm tra lại kỹ năng. Bài về chứng chỉ ghi lại dạng bài gặp phải và bài tập tự viết để luyện, không đăng lại đề thật. Thêm vài ghi chép về chính HackerRank.",
     },
     en: {
       name: "HackerRank",
       title: "HackerRank Certification Articles",
-      description: "Bui Khuong Duy's notes on HackerRank certifications: SQL, Problem Solving, JavaScript and REST API, with self-written practice problems for each pattern.",
+      description: "Bui Khuong Duy's notes on HackerRank certifications: SQL, Problem Solving, JavaScript, REST API and Node.js, with self-written practice problems for each pattern.",
       intro: "I take HackerRank certification tests to check my own skills. The certification posts cover the problem patterns with self-written practice problems, never the real test questions. Plus a few notes on HackerRank itself.",
     },
   },
