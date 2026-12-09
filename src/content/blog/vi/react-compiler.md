@@ -9,7 +9,7 @@ tags: [react, react-compiler, nextjs, vite, performance, memoization]
 
 :::tldr
 - **React Compiler** là công cụ chạy lúc build. Nó đọc component và hook, rồi tự chèn memoization. Bạn viết code thường, không cần `useMemo`, `useCallback`, `React.memo` cho phần lớn trường hợp.
-- Bản **1.0** ra ngày 7/10/2025 và tới hôm nay (9/12/2026) vẫn là bản `latest` trên npm: `babel-plugin-react-compiler@1.0.0`. Chạy với React 17 trở lên.
+- Bản **1.0** ra ngày 7/10/2025 và tới tháng 12/2026 vẫn là bản `latest` trên npm: `babel-plugin-react-compiler@1.0.0`. Chạy với React 17 trở lên.
 - **Next.js 16**: chỉ cần `reactCompiler: true` trong `next.config.ts` và cài `babel-plugin-react-compiler`. Không bật mặc định, `create-next-app` hỏi bạn có muốn bật không.
 - **Vite 8**: dùng `reactCompilerPreset` của `@vitejs/plugin-react` 6 qua `@rolldown/plugin-babel`.
 - Lint rule của compiler nằm sẵn trong **`eslint-plugin-react-hooks` 7**, preset `recommended`. Gói `eslint-plugin-react-compiler` cũ không cần nữa.
@@ -47,7 +47,7 @@ export function ProductList({ products, filter, onSelect }) {
 
 Viết tay cho "chuẩn" thì bạn sẽ cần `useMemo` cho `visible`, `useCallback` cho handler, và `React.memo` cho `Row`. Mà vẫn dễ sai: arrow function `() => onSelect(p.id)` trong `map` tạo hàm mới mỗi lần render, làm `React.memo` của `Row` vô dụng.
 
-Đây là output mình nhận được từ `babel-plugin-react-compiler@1.0.0` (mình rút gọn phần JSX runtime và thêm comment):
+Đây là output của `babel-plugin-react-compiler@1.0.0` (đã rút gọn phần JSX runtime và thêm comment):
 
 ```js
 import { c as _c } from "react/compiler-runtime";
@@ -102,7 +102,7 @@ export function ProductList(t0) {
 }
 ```
 
-Vài điều mình thấy khi đọc output:
+Đọc output này sẽ thấy:
 
 - `_c(10)` tạo một mảng cache gắn với component. Mỗi giá trị được cache cùng với input của nó, so sánh bằng `!==` giống dependency array.
 - Memo **chi tiết hơn** cách mình hay viết tay. Callback của `filter` chỉ phụ thuộc `filter`, còn phần render `Row` chỉ phụ thuộc `onSelect`.
@@ -119,7 +119,7 @@ export function EarlyReturn({ user, posts }) {
 }
 ```
 
-Mình compile thử và output đúng như vậy: `if (!user) return null;` giữ nguyên, phần `filter` bên dưới được bọc trong khối `if ($[0] !== posts || $[1] !== user)`.
+Trong output, `if (!user) return null;` giữ nguyên, phần `filter` bên dưới được bọc trong khối `if ($[0] !== posts || $[1] !== user)`.
 
 :::advanced
 ### Bên trong compiler
@@ -128,7 +128,7 @@ Compiler không làm việc trực tiếp trên AST của Babel. Nó hạ code x
 
 Bản 1.0 thêm hỗ trợ dùng **optional chain** (`user?.profile?.name`) và **chỉ số mảng** (`items[0]`) làm dependency, nên cache chính xác hơn so với các bản RC.
 
-Song song với memo, compiler chạy các bước **validation** mã hóa Rules of React. Đây cũng là nguồn của lint rule ở phần dưới. Khi một component vi phạm, compiler mặc định **bỏ qua component đó** (để nguyên code gốc) thay vì làm hỏng build. Mình thấy điều này khi compile thử một component đọc `ref.current` lúc render: logger báo `CompileError: Cannot access refs during render`, và output giữ nguyên code gốc, không có `_c`.
+Song song với memo, compiler chạy các bước **validation** mã hóa Rules of React. Đây cũng là nguồn của lint rule ở phần dưới. Khi một component vi phạm, compiler mặc định **bỏ qua component đó** (để nguyên code gốc) thay vì làm hỏng build. Ví dụ component đọc `ref.current` lúc render: logger báo `CompileError: Cannot access refs during render`, và output giữ nguyên code gốc, không có `_c`.
 
 ### `react/compiler-runtime` là gì
 
@@ -137,7 +137,7 @@ Song song với memo, compiler chạy các bước **validation** mã hóa Rules
 
 ## Từ bản 1.0 tới giờ có gì mới
 
-Mốc thời gian mình gom lại được:
+Các mốc chính:
 
 | Thời điểm | Chuyện gì xảy ra |
 |---|---|
@@ -148,11 +148,11 @@ Mốc thời gian mình gom lại được:
 | Next.js 16.3 | Thêm `experimental.turbopackRustReactCompiler` để Turbopack chạy bản Rust |
 | 18/8/2026 | oxc công bố hỗ trợ React Compiler trong Oxlint (22 rule) và `oxc-transform-react` |
 
-Điểm quan trọng: **phiên bản stable vẫn là 1.0.0**. Mình kiểm tra `npm view babel-plugin-react-compiler` ngày 9/12/2026: tag `latest` là `1.0.0`, chưa có 1.1. Các bản Rust đều đang nằm sau cờ experimental.
+Điểm quan trọng: **phiên bản stable vẫn là 1.0.0**. Tới tháng 12/2026, tag `latest` trên npm vẫn là `1.0.0`, chưa có 1.1. Các bản Rust đều đang nằm sau cờ experimental.
 
 ## Bật trong Next.js 16
 
-Next.js 16.5.1 là bản mới nhất lúc mình viết. Cài plugin Babel:
+Áp dụng cho Next.js 16.x (mới nhất là 16.5.1). Cài plugin Babel:
 
 ```bash
 npm install -D --save-exact babel-plugin-react-compiler@latest
@@ -212,7 +212,7 @@ const nextConfig: NextConfig = {
 };
 ```
 
-Bật cờ này thì không cần cài `babel-plugin-react-compiler`. Nó chỉ chạy với Turbopack, dùng webpack sẽ báo lỗi. Docs ghi rõ là experimental và chưa khuyên dùng cho production. Vercel và Next.js có chia sẻ số liệu build nhanh hơn khoảng 20–50% trên X, nhưng mình chưa tự đo nên coi đó là con số tham khảo.
+Bật cờ này thì không cần cài `babel-plugin-react-compiler`. Nó chỉ chạy với Turbopack, dùng webpack sẽ báo lỗi. Docs ghi rõ là experimental và chưa khuyên dùng cho production. Vercel và Next.js có chia sẻ số liệu build nhanh hơn khoảng 20–50% trên X. Đó là số của họ, nên tự đo trên project của bạn trước khi tin.
 
 ## Bật trong Vite 8
 
@@ -259,7 +259,7 @@ export default defineConfig({
 });
 ```
 
-README ghi là experimental. Một chi tiết mình gặp khi cài: `@vitejs/plugin-react@6.3.1` khai báo peer `oxc-transform-react` trong khoảng `>=0.152.0 <0.157.0`, trong khi `latest` trên npm đã là `0.158.0`. Nếu thử, hãy pin phiên bản theo đúng peer range.
+README ghi là experimental. Lưu ý khi cài: `@vitejs/plugin-react@6.3.1` khai báo peer `oxc-transform-react` trong khoảng `>=0.152.0 <0.157.0`, trong khi `latest` trên npm đã là `0.158.0`. Nếu thử, hãy pin phiên bản theo đúng peer range.
 
 ## Babel, React Native và React 17/18
 
@@ -295,7 +295,7 @@ module.exports = {
 
 ## Lint: bật trước khi bật compiler
 
-Phần mình thấy có giá trị nhất, kể cả khi bạn chưa bật compiler, là lint. Từ `eslint-plugin-react-hooks` 7, các rule của compiler nằm luôn trong preset `recommended`:
+Lint có giá trị ngay cả khi bạn chưa bật compiler. Từ `eslint-plugin-react-hooks` 7, các rule của compiler nằm luôn trong preset `recommended`:
 
 ```js
 // eslint.config.js
@@ -308,9 +308,9 @@ export default defineConfig([
 ]);
 ```
 
-Mình kiểm tra trong 7.1.1: `recommended` có 16 rule, gồm `refs`, `purity`, `immutability`, `set-state-in-render`, `set-state-in-effect`, `static-components`, `incompatible-library`, `preserve-manual-memoization`... Preset `recommended-latest` thêm đúng một rule là `void-use-memo`.
+Ở bản 7.1.1, `recommended` có 16 rule, gồm `refs`, `purity`, `immutability`, `set-state-in-render`, `set-state-in-effect`, `static-components`, `incompatible-library`, `preserve-manual-memoization`... Preset `recommended-latest` thêm đúng một rule là `void-use-memo`.
 
-Mình chạy lint trên một file mẫu:
+Ví dụ hai lỗi lint hay gặp:
 
 ```jsx
 import { useRef, useState, useEffect } from 'react';
@@ -332,13 +332,13 @@ export function SyncState({ value }) {
 
 Cả hai đều bị báo `error`, kèm giải thích và link docs. Rule `set-state-in-effect` sẽ bắt được rất nhiều code "đồng bộ props vào state" trong các codebase cũ.
 
-Lint không bắt hết. Mình thử `items.sort(...)` trực tiếp trên prop `items` trong lúc render (mutate props, vi phạm Rules of React rõ ràng), và cả lint lẫn compiler đều cho qua. Compiler vẫn compile component đó bình thường. Nên đừng coi lint sạch là code an toàn tuyệt đối.
+Lint không bắt hết. Gọi `items.sort(...)` trực tiếp trên prop `items` trong lúc render (mutate props, vi phạm Rules of React rõ ràng) thì cả lint lẫn compiler đều cho qua, và component vẫn được compile bình thường. Nên đừng coi lint sạch là code an toàn tuyệt đối.
 
 Dùng Oxlint thì từ bản 1.79 có 22 rule tương ứng, bật bằng plugin `react` trong `.oxlintrc.json`.
 
 ## Kiểm tra compiler có chạy không
 
-Hai cách mình hay dùng:
+Có hai cách:
 
 - Mở **React DevTools**. Component đã được compile có badge **"Memo ✨"** cạnh tên.
 - Xem code đã build: tìm `react/compiler-runtime` hoặc `_c(` trong bundle.
@@ -425,7 +425,7 @@ module.exports = {
 
 Về con số hiệu năng: Meta báo trên Meta Quest Store, initial load và chuyển trang nhanh hơn tới 12%, một số tương tác nhanh hơn 2,5 lần, bộ nhớ gần như không đổi. Đó là số của họ. App của bạn có thể khác, nên đo trước và sau (React DevTools Profiler, INP trên field data).
 
-## Mình sẽ làm gì
+## Nên bật thế nào
 
 | Tình huống | Làm gì |
 |---|---|
@@ -435,7 +435,7 @@ Về con số hiệu năng: Meta báo trên Meta Quest Store, initial load và c
 | Build chậm, dùng Turbopack | Thử `turbopackRustReactCompiler` ở nhánh riêng, chưa đưa lên production |
 | Lib component dùng chung | Đọc [hướng dẫn compile thư viện](https://react.dev/reference/react-compiler/compiling-libraries), build sẵn bằng compiler và đặt `target` theo React thấp nhất bạn hỗ trợ |
 
-Checklist mình dùng:
+Checklist áp dụng:
 
 1. Nâng `eslint-plugin-react-hooks` lên 7, bật `recommended`, sửa hết lỗi `refs`, `set-state-in-render`, `set-state-in-effect`.
 2. Cài `babel-plugin-react-compiler` với `--save-exact`.
@@ -444,7 +444,7 @@ Checklist mình dùng:
 5. Chạy e2e test, đặc biệt các flow có `useEffect` gọi API.
 6. Không xóa `useMemo`/`useCallback` cũ hàng loạt. Xóa dần khi sửa file đó, và test lại.
 
-Nếu bạn đi phỏng vấn, câu giải thích 30 giây mình dùng: "React Compiler là plugin build-time, đọc component và hook, tự cache giá trị và JSX theo input của chúng. Nó thay phần lớn `useMemo`, `useCallback`, `React.memo`, nhưng chỉ đúng khi code theo Rules of React. Lint của `eslint-plugin-react-hooks` 7 bắt phần lớn các vi phạm đó."
+Nếu bạn đi phỏng vấn, câu giải thích trong 30 giây: "React Compiler là plugin build-time, đọc component và hook, tự cache giá trị và JSX theo input của chúng. Nó thay phần lớn `useMemo`, `useCallback`, `React.memo`, nhưng chỉ đúng khi code theo Rules of React. Lint của `eslint-plugin-react-hooks` 7 bắt phần lớn các vi phạm đó."
 
 Nguồn: [Giới thiệu React Compiler](https://react.dev/learn/react-compiler/introduction), [React Compiler v1.0](https://react.dev/blog/2025/10/07/react-compiler-1), [Cài đặt](https://react.dev/learn/react-compiler/installation), [Áp dụng dần](https://react.dev/learn/react-compiler/incremental-adoption), [option `target`](https://react.dev/reference/react-compiler/target), docs Next.js cho [`reactCompiler`](https://nextjs.org/docs/app/api-reference/config/next-config-js/reactCompiler) và [`turbopackRustReactCompiler`](https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopackRustReactCompiler), [blog Next.js 16](https://nextjs.org/blog/next-16), [oxc: React Compiler Support](https://oxc.rs/blog/2026-08-18-react-compiler-support), [InfoQ về bản Rust](https://www.infoq.com/news/2026/07/meta-react-compiler-rust/).
 

@@ -9,7 +9,7 @@ tags: [react, react-compiler, nextjs, vite, performance, memoization]
 
 :::tldr
 - **React Compiler** is a build-time tool. It reads your components and hooks and inserts memoization for you. You write plain code and skip `useMemo`, `useCallback` and `React.memo` in most cases.
-- **1.0** shipped on October 7, 2025, and as of today (December 9, 2026) it is still the `latest` tag on npm: `babel-plugin-react-compiler@1.0.0`. It works with React 17 and up.
+- **1.0** shipped on October 7, 2025, and as of December 2026 it is still the `latest` tag on npm: `babel-plugin-react-compiler@1.0.0`. It works with React 17 and up.
 - **Next.js 16**: set `reactCompiler: true` in `next.config.ts` and install `babel-plugin-react-compiler`. It is off by default, and `create-next-app` asks whether you want it.
 - **Vite 8**: use `reactCompilerPreset` from `@vitejs/plugin-react` 6 through `@rolldown/plugin-babel`.
 - The compiler's lint rules ship in **`eslint-plugin-react-hooks` 7**, in the `recommended` preset. The old `eslint-plugin-react-compiler` package is no longer needed.
@@ -47,7 +47,7 @@ export function ProductList({ products, filter, onSelect }) {
 
 Doing it "properly" by hand means `useMemo` for `visible`, `useCallback` for the handler and `React.memo` on `Row`. It is still easy to get wrong: the `() => onSelect(p.id)` arrow inside `map` creates a new function on every render, which makes `React.memo` on `Row` useless.
 
-Here is what `babel-plugin-react-compiler@1.0.0` produced for me (I trimmed the JSX runtime calls and added comments):
+Here is the output of `babel-plugin-react-compiler@1.0.0` (JSX runtime calls trimmed, comments added):
 
 ```js
 import { c as _c } from "react/compiler-runtime";
@@ -102,7 +102,7 @@ export function ProductList(t0) {
 }
 ```
 
-What I noticed reading it:
+What the output shows:
 
 - `_c(10)` creates a cache array tied to the component. Each cached value is stored next to its inputs and compared with `!==`, just like a dependency array.
 - The memoization is **more granular** than what I usually write by hand. The `filter` callback depends only on `filter`, and the `Row` renderer depends only on `onSelect`.
@@ -119,7 +119,7 @@ export function EarlyReturn({ user, posts }) {
 }
 ```
 
-I compiled it and the output matched: `if (!user) return null;` stays as is, and the `filter` below is wrapped in an `if ($[0] !== posts || $[1] !== user)` block.
+In the output, `if (!user) return null;` stays as is, and the `filter` below is wrapped in an `if ($[0] !== posts || $[1] !== user)` block.
 
 :::advanced
 ### Inside the compiler
@@ -128,7 +128,7 @@ The compiler doesn't work on Babel's AST directly. It lowers code into its own i
 
 1.0 added support for **optional chains** (`user?.profile?.name`) and **array indices** (`items[0]`) as dependencies, which makes the cache more precise than in the RC builds.
 
-Alongside memoization, the compiler runs **validation** passes that encode the Rules of React. They are also where the lint rules below come from. When a component breaks a rule, the compiler by default **skips that component** (leaves the original code) instead of failing the build. I saw this when compiling a component that reads `ref.current` during render: the logger reported `CompileError: Cannot access refs during render`, and the output kept the original code with no `_c`.
+Alongside memoization, the compiler runs **validation** passes that encode the Rules of React. They are also where the lint rules below come from. When a component breaks a rule, the compiler by default **skips that component** (leaves the original code) instead of failing the build. For example, with a component that reads `ref.current` during render, the logger reports `CompileError: Cannot access refs during render`, and the output keeps the original code with no `_c`.
 
 ### What `react/compiler-runtime` is
 
@@ -137,7 +137,7 @@ Alongside memoization, the compiler runs **validation** passes that encode the R
 
 ## What changed since 1.0
 
-The timeline I pieced together:
+The main milestones:
 
 | When | What happened |
 |---|---|
@@ -148,11 +148,11 @@ The timeline I pieced together:
 | Next.js 16.3 | Adds `experimental.turbopackRustReactCompiler` so Turbopack can run the Rust version |
 | Aug 18, 2026 | oxc announces React Compiler support in Oxlint (22 rules) and `oxc-transform-react` |
 
-The key point: **the stable version is still 1.0.0**. I ran `npm view babel-plugin-react-compiler` on December 9, 2026: the `latest` tag is `1.0.0`, and there is no 1.1. Every Rust variant is behind an experimental flag.
+The key point: **the stable version is still 1.0.0**. As of December 2026, the npm `latest` tag is still `1.0.0`, and there is no 1.1. Every Rust variant is behind an experimental flag.
 
 ## Enabling it in Next.js 16
 
-Next.js 16.5.1 is the latest version as I write this. Install the Babel plugin:
+This applies to Next.js 16.x (latest is 16.5.1). Install the Babel plugin:
 
 ```bash
 npm install -D --save-exact babel-plugin-react-compiler@latest
@@ -212,7 +212,7 @@ const nextConfig: NextConfig = {
 };
 ```
 
-With this flag you don't need `babel-plugin-react-compiler`. It only works with Turbopack, and webpack throws an error. The docs say it is experimental and not recommended for production yet. Vercel and the Next.js team shared numbers on X of roughly 20–50% faster compilation, but I haven't measured it myself, so treat that as a reference point.
+With this flag you don't need `babel-plugin-react-compiler`. It only works with Turbopack, and webpack throws an error. The docs say it is experimental and not recommended for production yet. Vercel and the Next.js team shared numbers on X of roughly 20–50% faster compilation. Those are their numbers, so measure on your own project before relying on them.
 
 ## Enabling it in Vite 8
 
@@ -259,7 +259,7 @@ export default defineConfig({
 });
 ```
 
-The README marks it experimental. One detail I hit while installing: `@vitejs/plugin-react@6.3.1` declares its `oxc-transform-react` peer as `>=0.152.0 <0.157.0`, while npm `latest` is already `0.158.0`. If you try it, pin a version inside that peer range.
+The README marks it experimental. Watch out when installing: `@vitejs/plugin-react@6.3.1` declares its `oxc-transform-react` peer as `>=0.152.0 <0.157.0`, while npm `latest` is already `0.158.0`. If you try it, pin a version inside that peer range.
 
 ## Babel, React Native and React 17/18
 
@@ -295,7 +295,7 @@ module.exports = {
 
 ## Lint: turn it on before the compiler
 
-The part I find most valuable, even before enabling the compiler, is the linter. Since `eslint-plugin-react-hooks` 7, the compiler's rules live in the `recommended` preset:
+The linter is useful even before you enable the compiler. Since `eslint-plugin-react-hooks` 7, the compiler's rules live in the `recommended` preset:
 
 ```js
 // eslint.config.js
@@ -308,9 +308,9 @@ export default defineConfig([
 ]);
 ```
 
-I checked 7.1.1: `recommended` has 16 rules, including `refs`, `purity`, `immutability`, `set-state-in-render`, `set-state-in-effect`, `static-components`, `incompatible-library` and `preserve-manual-memoization`. `recommended-latest` adds exactly one more, `void-use-memo`.
+In 7.1.1, `recommended` has 16 rules, including `refs`, `purity`, `immutability`, `set-state-in-render`, `set-state-in-effect`, `static-components`, `incompatible-library` and `preserve-manual-memoization`. `recommended-latest` adds exactly one more, `void-use-memo`.
 
-I ran the linter on a sample file:
+Two common lint errors:
 
 ```jsx
 import { useRef, useState, useEffect } from 'react';
@@ -332,13 +332,13 @@ export function SyncState({ value }) {
 
 Both are reported as `error`, with an explanation and a docs link. `set-state-in-effect` alone will flag a lot of "copy props into state" code in older codebases.
 
-The linter doesn't catch everything. I tried `items.sort(...)` directly on the `items` prop during render (a clear props mutation), and both the linter and the compiler let it through. The compiler compiled that component as usual. So a clean lint run doesn't mean the code is fully safe.
+The linter doesn't catch everything. Calling `items.sort(...)` directly on the `items` prop during render (a clear props mutation) passes both the linter and the compiler, and the component is compiled as usual. So a clean lint run doesn't mean the code is fully safe.
 
 If you use Oxlint, version 1.79 and later have 22 equivalent rules, enabled through the `react` plugin in `.oxlintrc.json`.
 
 ## Checking that the compiler runs
 
-Two ways I use:
+Two ways:
 
 - Open **React DevTools**. Compiled components show a **"Memo ✨"** badge next to their name.
 - Look at the built code: search the bundle for `react/compiler-runtime` or `_c(`.
@@ -425,7 +425,7 @@ module.exports = {
 
 On performance numbers: Meta reports that on the Meta Quest Store, initial loads and page navigations got up to 12% faster, some interactions more than 2.5x faster, with memory roughly unchanged. Those are their numbers. Yours may differ, so measure before and after (React DevTools Profiler, INP from field data).
 
-## What I would do
+## Which setup to pick
 
 | Situation | What to do |
 |---|---|
@@ -435,7 +435,7 @@ On performance numbers: Meta reports that on the Meta Quest Store, initial loads
 | Slow builds on Turbopack | Try `turbopackRustReactCompiler` on a branch, keep it out of production for now |
 | Shared component library | Read the [guide on compiling libraries](https://react.dev/reference/react-compiler/compiling-libraries), ship compiled code and set `target` to the lowest React version you support |
 
-My checklist:
+Rollout checklist:
 
 1. Upgrade `eslint-plugin-react-hooks` to 7, enable `recommended`, and fix every `refs`, `set-state-in-render` and `set-state-in-effect` error.
 2. Install `babel-plugin-react-compiler` with `--save-exact`.
@@ -444,7 +444,7 @@ My checklist:
 5. Run e2e tests, especially flows with a `useEffect` that calls an API.
 6. Don't mass-delete old `useMemo`/`useCallback`. Remove them as you touch each file, and re-test.
 
-If you're interviewing, here is my 30-second explanation: "React Compiler is a build-time plugin that reads components and hooks and caches values and JSX based on their inputs. It replaces most `useMemo`, `useCallback` and `React.memo`, but it is only correct when the code follows the Rules of React. The lint rules in `eslint-plugin-react-hooks` 7 catch most of those violations."
+If you're interviewing, here is a 30-second explanation: "React Compiler is a build-time plugin that reads components and hooks and caches values and JSX based on their inputs. It replaces most `useMemo`, `useCallback` and `React.memo`, but it is only correct when the code follows the Rules of React. The lint rules in `eslint-plugin-react-hooks` 7 catch most of those violations."
 
 Sources: [Introduction to React Compiler](https://react.dev/learn/react-compiler/introduction), [React Compiler v1.0](https://react.dev/blog/2025/10/07/react-compiler-1), [Installation](https://react.dev/learn/react-compiler/installation), [Incremental adoption](https://react.dev/learn/react-compiler/incremental-adoption), [the `target` option](https://react.dev/reference/react-compiler/target), Next.js docs for [`reactCompiler`](https://nextjs.org/docs/app/api-reference/config/next-config-js/reactCompiler) and [`turbopackRustReactCompiler`](https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopackRustReactCompiler), the [Next.js 16 blog post](https://nextjs.org/blog/next-16), [oxc: React Compiler Support](https://oxc.rs/blog/2026-08-18-react-compiler-support), and [InfoQ on the Rust port](https://www.infoq.com/news/2026/07/meta-react-compiler-rust/).
 
