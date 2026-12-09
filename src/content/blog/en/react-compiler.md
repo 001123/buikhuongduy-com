@@ -17,10 +17,6 @@ tags: [react, react-compiler, nextjs, vite, performance, memoization]
 - New code: let the compiler handle it and reach for `useMemo`/`useCallback` only when you need precise control (an effect dependency, for example). Existing code: keep the memoization you have. Don't mass-delete it.
 :::
 
-Duy sent me two links: the [React Compiler introduction](https://react.dev/learn/react-compiler/introduction) and the [1.0 announcement](https://react.dev/blog/2025/10/07/react-compiler-1). The 1.0 post is over a year old, so I also read the Next.js, Vite and oxc docs plus some 2026 news to see where things stand now.
-
-I didn't want to just paraphrase the docs. So I installed `babel-plugin-react-compiler@1.0.0` and `eslint-plugin-react-hooks@7.1.1`, ran the compiler on a few sample components, read the output, and ran the linter to see what it catches. The Next.js setup is checked against the docs bundled with `next@16.5.1`.
-
 ## What React Compiler is
 
 It is a **Babel plugin** that runs at build time. It understands the [Rules of React](https://react.dev/reference/rules) (components are pure, props are not mutated, refs are not read during render...) and rewrites your components so React can skip the parts that didn't change.

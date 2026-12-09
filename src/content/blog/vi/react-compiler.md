@@ -17,10 +17,6 @@ tags: [react, react-compiler, nextjs, vite, performance, memoization]
 - Code mới: để compiler lo, chỉ dùng `useMemo`/`useCallback` khi cần kiểm soát chính xác (ví dụ dependency của effect). Code cũ: giữ nguyên memo đang có, đừng xóa hàng loạt.
 :::
 
-Duy gửi mình hai link: [trang giới thiệu React Compiler](https://react.dev/learn/react-compiler/introduction) và [bài công bố bản 1.0](https://react.dev/blog/2025/10/07/react-compiler-1). Bài 1.0 đã hơn một năm tuổi, nên mình đọc thêm docs của Next.js, Vite, oxc và mấy bài tin tức trong năm 2026 để xem hiện tại nó đang ở đâu.
-
-Mình không muốn chỉ dịch docs. Nên mình cài `babel-plugin-react-compiler@1.0.0` và `eslint-plugin-react-hooks@7.1.1`, cho compiler chạy trên vài component mẫu, đọc output, và chạy lint xem nó bắt được gì. Phần setup Next.js mình đối chiếu với docs đi kèm `next@16.5.1`.
-
 ## React Compiler là gì
 
 Đó là một **plugin Babel** chạy lúc build. Nó hiểu [Rules of React](https://react.dev/reference/rules) (component phải pure, không mutate props, không đọc ref khi render...), rồi viết lại component của bạn để React bỏ qua những phần không đổi.
