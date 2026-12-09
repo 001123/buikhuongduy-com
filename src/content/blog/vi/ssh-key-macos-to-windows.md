@@ -21,7 +21,7 @@ Mình copy private key `m4` từ MacBook sang mini PC Windows 11, bỏ vào `C:\
 root@203.0.113.10: Permission denied (publickey).
 ```
 
-Key đúng, server cũng đã có public key. Vấn đề là OpenSSH trên Windows có vài điều kiện mà macOS không có, và khi key không đạt, nó **bỏ qua key đó** rồi thử tiếp như chưa có gì xảy ra. Dòng cuối cùng bạn thấy chỉ là `Permission denied`.
+Key đúng, server cũng đã có public key. Vấn đề là OpenSSH trên Windows có vài điều kiện mà macOS không có. Khi key không đạt, nó **bỏ qua key đó** rồi thử tiếp như chưa có gì xảy ra. Dòng cuối cùng bạn thấy chỉ là `Permission denied`.
 
 Bài này đi qua 4 cái bẫy đó theo thứ tự hay gặp, mỗi cái có lệnh để kiểm tra và sửa. Mọi lệnh chạy trong PowerShell 7 với OpenSSH có sẵn của Windows 11 (`C:\Windows\System32\OpenSSH\ssh.exe`).
 
