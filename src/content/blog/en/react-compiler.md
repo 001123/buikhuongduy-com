@@ -1,7 +1,7 @@
 ---
 title: "React Compiler in React and Next.js: automatic memoization, setup, and when you still need useMemo"
 seoTitle: "React Compiler: automatic memoization in React and Next.js"
-description: "React Compiler 1.0 memoizes components and hooks at build time and replaces most useMemo, useCallback and React.memo. This post explains how it works (with real compiled output), how to enable it in Next.js 16 and Vite 8, the lint rules in eslint-plugin-react-hooks 7, the experimental Rust version, common pitfalls, and how to roll it out in an existing app."
+description: "React Compiler 1.0 memoizes components and hooks at build time and replaces most useMemo, useCallback and React.memo. This post explains how it works (with real compiled output), how to enable it in Next.js 16 and Vite 8, the lint rules in eslint-plugin-react-hooks 7, the experimental Rust version, pros and cons, common pitfalls, and how to roll it out in an existing app."
 pubDate: 2026-12-09T22:30:00+07:00
 category: react
 tags: [react, react-compiler, nextjs, vite, performance, memoization]
@@ -14,6 +14,7 @@ tags: [react, react-compiler, nextjs, vite, performance, memoization]
 - **Vite 8**: use `reactCompilerPreset` from `@vitejs/plugin-react` 6 through `@rolldown/plugin-babel`.
 - The compiler's lint rules ship in **`eslint-plugin-react-hooks` 7**, in the `recommended` preset. The old `eslint-plugin-react-compiler` package is no longer needed.
 - There is a **Rust port** (PR #36173) that runs several times faster than Babel. Next.js has `experimental.turbopackRustReactCompiler` since 16.3, and Vite has `react({ compiler: true })`. Both are still experimental.
+- Pros: less memo code, more precise memoization, lint that catches real bugs. Cons: slower builds, slightly bigger bundles, harder debugging, rule-breaking components skipped silently. On an older codebase with few tests, don't enable it everywhere yet.
 - New code: let the compiler handle it and reach for `useMemo`/`useCallback` only when you need precise control (an effect dependency, for example). Existing code: keep the memoization you have. Don't mass-delete it.
 :::
 
@@ -423,7 +424,42 @@ module.exports = {
 };
 ```
 
-On performance numbers: Meta reports that on the Meta Quest Store, initial loads and page navigations got up to 12% faster, some interactions more than 2.5x faster, with memory roughly unchanged. Those are their numbers. Yours may differ, so measure before and after (React DevTools Profiler, INP from field data).
+## Should you use it: pros and cons
+
+The compiler isn't free. Turning it on trades some build time and code transparency for performance and cleaner code.
+
+### What you gain
+
+The most obvious gain is **less hand-written memoization**. Most `useMemo`, `useCallback` and `React.memo` go away, code gets shorter and easier to read, and reviews lose the "this needs a `useCallback`" comments.
+
+The memoization is also **more precise than by hand**. As the output above shows, the compiler caches each value separately, memoizes after early returns, and handles arrow functions inside `map`, which often break hand-written `React.memo`.
+
+On performance, Meta reports that on the Meta Quest Store, initial loads and navigations got up to 12% faster, some interactions more than 2.5x faster, with memory roughly unchanged. Those are their numbers. The biggest wins usually show up on screens with lots of client state, like long forms, tables and dashboards. Your app may differ, so measure before and after (React DevTools Profiler, INP from field data).
+
+The bundled lint rules also **catch real bugs**: refs read during render, setState in effects, components declared inside other components. Those are bugs even without the compiler.
+
+Finally, the ecosystem is heading this way. Expo enables it by default since SDK 54, Next.js and Vite offer compiler-enabled templates, and the Rust port is being built to cut the build cost.
+
+### What you give up
+
+| Risk | Severity | How to reduce it |
+|---|---|---|
+| Slower builds because Babel has to run. The Next.js 16 post says plainly that dev and build compile times go up, which is why it isn't on by default | Medium, depends on how many component files you have | Next.js already filters files with SWC. Try the Rust version on a branch |
+| Bigger bundles. `ProductList` above grows from 257 to 657 bytes before minification, 201 to 379 bytes gzipped | Low, small next to your libraries | Nothing to do, just be aware |
+| Harder debugging. Breakpoints and stack traces run on transformed code (`$[3]`, `t1`). "UI didn't update because it was cached" bugs are harder to reason about than extra re-renders | Medium | Source maps, and `'use no memo'` to compare when in doubt |
+| Components that break the Rules of React are skipped silently and the build still passes. Some violations escape the linter, like `items.sort()` on a prop | High if you don't run the linter | Enable the `recommended` lint preset, check the "Memo ✨" badge |
+| Libraries that return mutable objects with a stable identity can leave the UI stale | Medium, depends on the library | The `incompatible-library` rule, `'use no memo'` where they are used |
+| Effects run more or less often than before because identities change | Medium | Pin the exact version, e2e tests, keep `useMemo` for effect dependencies |
+| The Rust version is faster but still experimental. The stable 1.0.0 hasn't had an update in over a year | Low if you stay on stable | Use 1.0.0 in production |
+
+### When not to use it (yet)
+
+- An older codebase with lots of props or state mutation and few tests. Turning the compiler on here trades extra re-renders for stale-UI bugs, which are harder to find.
+- An app that leans heavily on libraries with mutable objects whose compatibility you haven't confirmed.
+- Build time is already a big problem and the team isn't ready to try the experimental Rust version.
+- A small app that is mostly Server Components or static pages. With little client state there is almost nothing to gain, but you still pay the build cost.
+
+Skipping the compiler is fine if your app is already fast. `useMemo`/`useCallback` remain official APIs. The `recommended` preset of `eslint-plugin-react-hooks` 7 is worth turning on either way: it catches real bugs and keeps the code ready for when you do want to enable the compiler.
 
 ## Which setup to pick
 

@@ -1,7 +1,7 @@
 ---
 title: "React Compiler trong React và Next.js: memo tự động, cài thế nào, khi nào vẫn cần useMemo"
 seoTitle: "React Compiler: memo tự động trong React và Next.js"
-description: "React Compiler 1.0 tự memo component và hook lúc build, thay phần lớn useMemo, useCallback, React.memo. Bài này giải thích nó hoạt động ra sao (kèm code đã compile thật), cách bật với Next.js 16 và Vite 8, lint rule trong eslint-plugin-react-hooks 7, bản Rust đang thử nghiệm, các lỗi hay gặp và cách áp dụng cho project đang chạy."
+description: "React Compiler 1.0 tự memo component và hook lúc build, thay phần lớn useMemo, useCallback, React.memo. Bài này giải thích nó hoạt động ra sao (kèm code đã compile thật), cách bật với Next.js 16 và Vite 8, lint rule trong eslint-plugin-react-hooks 7, bản Rust đang thử nghiệm, lợi và hại khi dùng, các lỗi hay gặp và cách áp dụng cho project đang chạy."
 pubDate: 2026-12-09T22:30:00+07:00
 category: react
 tags: [react, react-compiler, nextjs, vite, performance, memoization]
@@ -14,6 +14,7 @@ tags: [react, react-compiler, nextjs, vite, performance, memoization]
 - **Vite 8**: dùng `reactCompilerPreset` của `@vitejs/plugin-react` 6 qua `@rolldown/plugin-babel`.
 - Lint rule của compiler nằm sẵn trong **`eslint-plugin-react-hooks` 7**, preset `recommended`. Gói `eslint-plugin-react-compiler` cũ không cần nữa.
 - Có **bản Rust** (PR #36173) chạy nhanh hơn Babel nhiều lần. Next.js có cờ `experimental.turbopackRustReactCompiler` từ 16.3, Vite có `react({ compiler: true })`. Cả hai vẫn là experimental.
+- Lợi: bớt code memo, memo chính xác hơn, lint bắt bug thật. Hại: build chậm hơn, bundle lớn hơn chút, debug khó hơn, component vi phạm rule bị bỏ qua trong im lặng. Codebase cũ ít test thì chưa nên bật toàn bộ.
 - Code mới: để compiler lo, chỉ dùng `useMemo`/`useCallback` khi cần kiểm soát chính xác (ví dụ dependency của effect). Code cũ: giữ nguyên memo đang có, đừng xóa hàng loạt.
 :::
 
@@ -423,7 +424,42 @@ module.exports = {
 };
 ```
 
-Về con số hiệu năng: Meta báo trên Meta Quest Store, initial load và chuyển trang nhanh hơn tới 12%, một số tương tác nhanh hơn 2,5 lần, bộ nhớ gần như không đổi. Đó là số của họ. App của bạn có thể khác, nên đo trước và sau (React DevTools Profiler, INP trên field data).
+## Có nên dùng không: lợi và hại
+
+Compiler không miễn phí. Bật nó là đổi một ít build time và độ "minh bạch" của code lấy hiệu năng và code gọn hơn.
+
+### Được gì
+
+Lợi rõ nhất là **bớt code memo viết tay**. Phần lớn `useMemo`, `useCallback`, `React.memo` không cần nữa, code ngắn và dễ đọc hơn, review cũng bớt những câu kiểu "chỗ này thiếu `useCallback`".
+
+Memo cũng **chính xác hơn viết tay**. Như output ở trên, compiler cache riêng từng giá trị, memo được sau early return, và xử lý luôn arrow function trong `map`, chỗ `React.memo` viết tay hay bị vô hiệu.
+
+Về hiệu năng, Meta báo trên Meta Quest Store: initial load và chuyển trang nhanh hơn tới 12%, một số tương tác nhanh hơn 2,5 lần, bộ nhớ gần như không đổi. Đó là số của họ. Lợi lớn nhất thường ở màn hình nhiều state ở client như form dài, bảng, dashboard. App của bạn có thể khác, nên đo trước và sau (React DevTools Profiler, INP trên field data).
+
+Lint đi kèm cũng **bắt bug thật**: đọc ref lúc render, setState trong effect, khai báo component bên trong component khác. Những lỗi này có hại kể cả khi không dùng compiler.
+
+Cuối cùng là hướng đi của hệ sinh thái. Expo bật mặc định từ SDK 54, Next.js và Vite có template bật sẵn, và bản Rust đang được làm để giảm chi phí build.
+
+### Mất gì
+
+| Rủi ro | Mức độ | Cách giảm |
+|---|---|---|
+| Build chậm hơn vì phải chạy Babel. Blog Next.js 16 nói rõ compile time ở dev và build tăng, đây là lý do họ chưa bật mặc định | Trung bình, tùy số file component | Next.js đã lọc file bằng SWC. Thử bản Rust ở nhánh riêng |
+| Bundle lớn hơn. `ProductList` ở trên tăng từ 257 lên 657 byte trước minify, gzip từ 201 lên 379 byte | Thấp, nhỏ so với thư viện | Không cần làm gì, chỉ cần biết |
+| Debug khó hơn. Breakpoint và stack trace chạy trên code đã biến đổi (`$[3]`, `t1`). Bug "UI không cập nhật vì bị cache" khó đoán hơn bug re-render thừa | Trung bình | Source map, `'use no memo'` để so sánh khi nghi ngờ |
+| Component vi phạm Rules of React bị bỏ qua trong im lặng, build vẫn qua. Có vi phạm lint không bắt được, như `items.sort()` trên prop | Cao nếu không chạy lint | Bật lint `recommended`, kiểm tra badge "Memo ✨" |
+| Thư viện dùng object mutable giữ nguyên identity có thể làm UI không cập nhật | Trung bình, tùy thư viện | Rule `incompatible-library`, `'use no memo'` cho chỗ dùng |
+| Effect chạy nhiều hoặc ít hơn trước vì identity đổi | Trung bình | Pin đúng phiên bản, e2e test, giữ `useMemo` cho dependency của effect |
+| Bản Rust nhanh hơn nhưng vẫn experimental. Bản stable 1.0.0 chưa có cập nhật nào sau hơn một năm | Thấp nếu chỉ dùng bản stable | Dùng 1.0.0 cho production |
+
+### Khi nào chưa nên dùng
+
+- Codebase cũ, nhiều chỗ mutate props hoặc state, test ít. Bật compiler lúc này là đổi bug re-render thừa lấy bug UI không cập nhật, loại khó tìm hơn.
+- App phụ thuộc nặng vào thư viện dùng object mutable mà bạn chưa xác nhận tương thích.
+- Build time đang là vấn đề lớn và team chưa sẵn sàng thử bản Rust experimental.
+- App nhỏ, phần lớn là Server Component hoặc trang tĩnh. Ít state ở client thì gần như không được gì, còn chi phí build vẫn phải trả.
+
+Không bật compiler vẫn ổn nếu app đang nhanh. `useMemo`/`useCallback` vẫn là API chính thức. Riêng lint `recommended` của `eslint-plugin-react-hooks` 7 thì nên bật dù không dùng compiler: nó bắt bug thật và giữ code sẵn sàng cho lúc bạn muốn bật.
 
 ## Nên bật thế nào
 
