@@ -1,5 +1,5 @@
 ---
-title: "What's new in React 19.3, and which features to adopt now"
+title: "What's new in React 19.3: which features to adopt now"
 seoTitle: "What's new in React 19.3: features worth adopting now"
 description: "A summary of React 19.3: <ViewTransition> and Fragment refs are stable, addTransitionType, animated Suspense reveals, use(browser()) to replace the mounted pattern, Context rendered directly in Server Components, and Trusted Types support. With code examples checked against react@19.3.1 and a list of what to adopt first."
 pubDate: 2026-12-09T12:30:00+07:00
