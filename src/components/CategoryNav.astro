@@ -12,50 +12,125 @@ const { current } = Astro.props;
 const lang = getLang(Astro.currentLocale);
 const t = useTranslations(lang);
 const [cats, allPosts] = await Promise.all([getCategories(lang), getPosts(lang)]);
-const tab =
-  "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-0.5 pt-1 pb-3 text-[0.8125rem] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
-const idle = "border-transparent text-fg-muted hover:border-border-strong hover:text-fg";
-const active = "border-accent text-fg";
+
+// On mobile (< sm), keep the filter to 2 compact rows by default while always showing the active category.
+const currentIdx = current ? cats.findIndex((c) => c.slug === current) : -1;
+const mobilePreviewCount = currentIdx >= 5 ? 3 : 5;
+const mobileVisible = new Set<CategorySlug>(cats.slice(0, mobilePreviewCount).map((c) => c.slug));
+if (current && currentIdx !== -1) {
+  mobileVisible.add(current);
+}
+const hiddenOnMobileCount = cats.length - mobileVisible.size;
+
+const chip =
+  "group inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-xs leading-5 font-medium transition-colors duration-150 sm:px-3 sm:text-[0.8125rem] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+const idle =
+  "border-border bg-surface-elevated text-fg-secondary hover:border-border-strong hover:bg-surface hover:text-fg dark:hover:bg-border/50";
+const active = "border-fg bg-fg text-bg shadow-2xs";
+const toggle =
+  "inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-dashed border-border-strong bg-surface/70 px-2.5 py-1.5 text-xs leading-5 font-medium text-fg-secondary transition-colors duration-150 hover:border-accent/50 hover:bg-surface hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+const count = "font-mono text-[0.6875rem] tabular-nums transition-colors";
+const countIdle = "text-fg-muted group-hover:text-fg-secondary";
+const countActive = "text-bg/75";
+const moreLabel = t("blog.moreTopics").replace("{n}", String(hiddenOnMobileCount));
 ---
 
 {
   cats.length > 0 && (
-    <nav aria-label={t("blog.categories")} class="not-prose mb-8 border-b border-border">
-      <ul class="no-scrollbar -mb-px flex items-center gap-5 overflow-x-auto sm:gap-6">
-        <li class="shrink-0">
+    <nav
+      aria-label={t("blog.categories")}
+      data-category-nav
+      data-expanded="false"
+      class="group/catnav not-prose mb-6 border-b border-border pb-4 sm:mb-8 sm:pb-6"
+    >
+      <ul id="blog-category-list" class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <li>
           <a
             href={sectionPaths.blog[lang]}
-            class:list={[tab, current ? idle : active]}
+            class:list={[chip, current ? idle : active]}
             aria-current={current ? undefined : "page"}
           >
             <span>{t("blog.allTopics")}</span>
-            <span class:list={["font-mono text-[0.6875rem] tabular-nums", current ? "text-fg-muted" : "text-accent"]}>
+            <span class:list={[count, current ? countIdle : countActive]}>
               {allPosts.length}
             </span>
           </a>
         </li>
         {
-          cats.map((c) => (
-            <li class="shrink-0">
-              <a
-                href={categoryPath(lang, c.slug)}
-                class:list={[tab, c.slug === current ? active : idle]}
-                aria-current={c.slug === current ? "page" : undefined}
-              >
-                <span>{c.name}</span>
-                <span
-                  class:list={[
-                    "font-mono text-[0.6875rem] tabular-nums",
-                    c.slug === current ? "text-accent" : "text-fg-muted",
-                  ]}
+          cats.map((c) => {
+            const isActive = c.slug === current;
+            const hiddenOnMobile = hiddenOnMobileCount > 0 && !mobileVisible.has(c.slug);
+            return (
+              <li class:list={[hiddenOnMobile && "max-sm:group-data-[expanded=false]/catnav:hidden"]}>
+                <a
+                  href={categoryPath(lang, c.slug)}
+                  class:list={[chip, isActive ? active : idle]}
+                  aria-current={isActive ? "page" : undefined}
                 >
-                  {c.posts.length}
-                </span>
-              </a>
+                  <span>{c.name}</span>
+                  <span class:list={[count, isActive ? countActive : countIdle]}>
+                    {c.posts.length}
+                  </span>
+                </a>
+              </li>
+            );
+          })
+        }
+        {
+          hiddenOnMobileCount > 0 && (
+            <li class="sm:hidden">
+              <button
+                type="button"
+                data-category-toggle
+                aria-expanded="false"
+                aria-controls="blog-category-list"
+                class={toggle}
+              >
+                <span class="group-data-[expanded=true]/catnav:hidden">{moreLabel}</span>
+                <span class="hidden group-data-[expanded=true]/catnav:inline">{t("blog.lessTopics")}</span>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="size-3 text-fg-muted transition-transform duration-150 group-data-[expanded=true]/catnav:rotate-180"
+                >
+                  <path d="M4 6l4 4 4-4" />
+                </svg>
+              </button>
             </li>
-          ))
+          )
         }
       </ul>
+      {
+        hiddenOnMobileCount > 0 && (
+          <noscript>
+            <style>{`[data-category-nav] li { display: list-item !important; } [data-category-toggle] { display: none !important; }`}</style>
+          </noscript>
+        )
+      }
     </nav>
   )
 }
+
+<script>
+  function initCategoryNav() {
+    document.querySelectorAll<HTMLElement>("[data-category-nav]").forEach((nav) => {
+      if (nav.dataset.bound) return;
+      nav.dataset.bound = "1";
+      const btn = nav.querySelector<HTMLButtonElement>("[data-category-toggle]");
+      if (!btn) return;
+      btn.addEventListener("click", () => {
+        const nextExpanded = nav.dataset.expanded !== "true";
+        nav.dataset.expanded = String(nextExpanded);
+        btn.setAttribute("aria-expanded", String(nextExpanded));
+      });
+    });
+  }
+
+  initCategoryNav();
+  document.addEventListener("astro:page-load", initCategoryNav);
+</script>
