@@ -1,6 +1,6 @@
 ---
-title: "React 19.3 có gì mới, và tính năng nào nên dùng ngay"
-seoTitle: "React 19.3 có gì mới: tính năng nên dùng ngay"
+title: "React 19.3 có gì mới? Tính năng nào đáng dùng ngay"
+seoTitle: "React 19.3 có gì mới? Tính năng nào đáng dùng ngay"
 description: "Tóm tắt React 19.3: <ViewTransition> và Fragment ref chính thức stable, addTransitionType, animate Suspense, use(browser()) thay cho pattern mounted, render Context thẳng trong Server Component, hỗ trợ Trusted Types. Kèm code ví dụ đã chạy thử với react@19.3.1 và danh sách nên áp dụng gì trước."
 pubDate: 2026-12-09T12:30:00+07:00
 category: react
