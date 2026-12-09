@@ -2,7 +2,7 @@
 title: "React Compiler in React and Next.js: automatic memoization, setup, and when you still need useMemo"
 seoTitle: "React Compiler: automatic memoization in React and Next.js"
 description: "React Compiler 1.0 memoizes components and hooks at build time and replaces most useMemo, useCallback and React.memo. This post explains how it works (with real compiled output), how to enable it in Next.js 16 and Vite 8, the lint rules in eslint-plugin-react-hooks 7, the experimental Rust version, pros and cons, common pitfalls, and how to roll it out in an existing app."
-pubDate: 2026-12-09T22:30:00+07:00
+pubDate: 2026-12-10T07:00:00+07:00
 category: react
 tags: [react, react-compiler, nextjs, vite, performance, memoization]
 ---

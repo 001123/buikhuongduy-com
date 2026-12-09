@@ -2,7 +2,7 @@
 title: "React Compiler trong React và Next.js: memo tự động, cài thế nào, khi nào vẫn cần useMemo"
 seoTitle: "React Compiler: memo tự động trong React và Next.js"
 description: "React Compiler 1.0 tự memo component và hook lúc build, thay phần lớn useMemo, useCallback, React.memo. Bài này giải thích nó hoạt động ra sao (kèm code đã compile thật), cách bật với Next.js 16 và Vite 8, lint rule trong eslint-plugin-react-hooks 7, bản Rust đang thử nghiệm, lợi và hại khi dùng, các lỗi hay gặp và cách áp dụng cho project đang chạy."
-pubDate: 2026-12-09T22:30:00+07:00
+pubDate: 2026-12-10T07:00:00+07:00
 category: react
 tags: [react, react-compiler, nextjs, vite, performance, memoization]
 ---
