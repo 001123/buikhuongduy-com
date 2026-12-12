@@ -47,4 +47,6 @@ Write blog posts like direct, firsthand engineering notes from one developer to 
 
 - **Keep tone plain, specific, and first-person.** Use `mình` / `bạn` in Vietnamese (never `tôi` for the author), conversational headings instead of textbook outlines (`Nhóm 1` / `Group 1`), straight quotes `"..."` in body prose, and light bolding. Anchor claims in concrete files, commands, or real observations.
 
+- **Keep English technical terms in Vietnamese posts.** Vietnamese developers read and speak jargon in English, so do not translate it away. Use the English term directly when that is what devs say (`binary search`, `linked list`, `trade-off`, `worst case`, `amortized`), or write Vietnamese with the English term in parentheses on first use (`tất định (deterministic)`, `đồ thị (graph)`). Never leave a term only in a Vietnamese translation that readers would have to map back to English (`Tất định`, `chặn trên`, `quy hoạch động` alone). Applies to headings, TL;DR, tables and body text.
+
 - **Read-aloud check.** Before finishing, check if any Vietnamese sentence reads like translated English essay prose or sounds stiff spoken aloud; simplify it.

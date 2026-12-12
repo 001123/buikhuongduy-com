@@ -12,9 +12,9 @@ tags: [dsa, algorithms, data-structures, big-o, typescript]
 - **Big-O** đo số bước tăng thế nào khi `n` tăng, bỏ hằng số và bậc thấp. Thứ tự từ nhanh tới chậm: `O(1)`, `O(log n)`, `O(n)`, `O(n log n)`, `O(n²)`, `O(2ⁿ)`.
 - Mảng đọc theo chỉ số `O(1)`, chèn giữa `O(n)`. Danh sách liên kết thì ngược lại. Hash table (`Map`, `Set`) tra cứu trung bình `O(1)`.
 - Stack là LIFO (undo, call stack, kiểm tra ngoặc). Queue là FIFO (hàng đợi tác vụ, BFS). Heap lấy min/max nhanh (Top-K). BST cân bằng giữ dữ liệu có thứ tự với `O(log n)`.
-- Tìm kiếm nhị phân `O(log n)` cần mảng đã sắp xếp. Sắp xếp tốt nhất cho dữ liệu lớn là `O(n log n)`.
+- Binary search (tìm kiếm nhị phân) `O(log n)` cần mảng đã sắp xếp. Sắp xếp tốt nhất cho dữ liệu lớn là `O(n log n)`.
 - BFS dùng queue, tìm đường ngắn nhất trên đồ thị không trọng số. DFS dùng stack hoặc đệ quy, đi sâu rồi quay lui.
-- Năm mẫu tư duy hay dùng: hai con trỏ, cửa sổ trượt, chia để trị, tham lam, quy hoạch động.
+- Năm mẫu tư duy hay dùng: two pointers, sliding window, divide and conquer, greedy, dynamic programming.
 :::
 
 Sau khi thi [chứng chỉ Problem Solving của HackerRank](/blog/hackerrank-problem-solving-certification/), mình nhận ra kiến thức DSA của mình nằm rải rác: nhớ cách giải từng bài, nhưng thiếu một bản đồ chung để biết bài nào nên nghĩ tới cấu trúc nào. Nên mình ngồi viết lại phần căn bản theo một thứ tự cho dễ ôn.
@@ -25,7 +25,7 @@ Bài này dành cho người mới bắt đầu hoặc người đã code lâu n
 
 **Cấu trúc dữ liệu (data structure)** là cách tổ chức dữ liệu trong bộ nhớ để đọc hoặc cập nhật nhanh. Mảng, `Map`, cây, đồ thị đều là cấu trúc dữ liệu.
 
-**Giải thuật (algorithm)** là một chuỗi bước hữu hạn, rõ ràng, nhận input và cho ra output. Tìm kiếm nhị phân, sắp xếp trộn, BFS là giải thuật.
+**Giải thuật (algorithm)** là một chuỗi bước hữu hạn, rõ ràng, nhận input và cho ra output. Binary search, merge sort, BFS là giải thuật.
 
 Hai thứ này đi cùng nhau. Ví dụ kiểm tra một mảng có phần tử trùng không: so từng cặp thì mất `O(n²)`. Đổi sang dùng `Set` thì chỉ cần một vòng lặp:
 
@@ -63,7 +63,7 @@ Cột cuối là lý do Big-O quan trọng. Giữa `O(n log n)` và `O(n²)` v�
 
 Big-O cũng dùng cho **bộ nhớ phụ (space complexity)**: hàm `hasDuplicate` ở trên tốn `O(n)` bộ nhớ cho cái `Set`.
 
-### Đánh đổi thời gian và bộ nhớ
+### Trade-off giữa thời gian và bộ nhớ
 
 Phần lớn tối ưu trong thực tế là dùng thêm bộ nhớ để chạy nhanh hơn. Bài kinh điển "tìm hai số có tổng bằng `target`": hai vòng lặp thì `O(n²)` thời gian, `O(1)` bộ nhớ. Thêm một `Map` lưu số đã gặp thì còn `O(n)` thời gian, đổi lại `O(n)` bộ nhớ:
 
@@ -83,7 +83,7 @@ twoSum([3, 8, 11, 5], 13); // [1, 3] vì 8 + 5 = 13
 
 Cache, memoization, index trong database đều là cùng một ý này.
 
-## Mảng và danh sách liên kết
+## Mảng (array) và danh sách liên kết (linked list)
 
 **Mảng** xếp phần tử liền nhau trong bộ nhớ. Biết địa chỉ phần tử đầu thì tính ra ngay địa chỉ phần tử thứ `i`, nên `arr[i]` là `O(1)`. Bộ nhớ liền kề cũng hợp với cache của CPU, nên duyệt mảng thực tế rất nhanh.
 
@@ -137,24 +137,24 @@ Hai key khác nhau có thể băm ra cùng một chỉ số, gọi là **đụng
 Trong JavaScript, `Map` và `Set` là hash table. Đây là cấu trúc mình dùng nhiều nhất: đếm tần suất, khử trùng lặp, tra cứu theo id, làm cache. Nếu chỉ nhớ một mẹo từ bài này thì là: **thấy vòng lặp lồng nhau để "tìm xem có không", thử thay vòng trong bằng `Map` hoặc `Set`**.
 
 :::advanced
-### Mảng động và chi phí khấu hao (amortized)
+### Dynamic array (mảng động) và chi phí amortized (khấu hao)
 
 `push` vào mảng JavaScript được coi là `O(1)`, dù thỉnh thoảng engine phải cấp vùng nhớ mới lớn hơn (thường gấp khoảng 1,5 tới 2 lần) rồi chép toàn bộ sang. Lần chép đó tốn `O(n)`, nhưng nó hiếm tới mức chia đều cho mọi lần `push` thì mỗi lần vẫn là hằng số. Người ta gọi là **amortized O(1)**.
 
 Hệ quả thực tế: nếu biết trước kích thước, `new Array(n)` hoặc typed array (`Int32Array`) tránh được các lần cấp lại, và với số nguyên thì còn gọn bộ nhớ hơn nhiều.
 
-### Hash table có trường hợp xấu nhất `O(n)`
+### Hash table có worst case `O(n)`
 
 `O(1)` của hash table là **trung bình**. Nếu nhiều key rơi vào cùng một ô, tra cứu thoái hóa về `O(n)`. Kẻ tấn công từng lợi dụng chuyện này (hash flooding): gửi hàng nghìn key cố tình đụng độ để làm server chậm hẳn. Vì vậy các runtime hiện đại dùng hàm băm có seed ngẫu nhiên cho string.
 
 Thêm một chi tiết hay quên: `Map` dùng so sánh kiểu SameValueZero. Object làm key được so theo **tham chiếu**, nên `map.get({ id: 1 })` không bao giờ tìm thấy object `{ id: 1 }` khác mà bạn đã `set` trước đó. Muốn tra theo nội dung thì tự tạo key string, ví dụ `` `${x},${y}` ``.
 :::
 
-## Cây và cây tìm kiếm nhị phân
+## Cây (tree) và binary search tree (BST)
 
 Cây có một nút gốc (root), các nút cha–con, và nút lá (leaf) không có con. DOM, cây thư mục, AST của TypeScript đều là cây.
 
-**Cây tìm kiếm nhị phân (BST)** thêm một luật: mọi nút bên trái nhỏ hơn nút cha, mọi nút bên phải lớn hơn.
+**Binary search tree (BST, cây tìm kiếm nhị phân)** thêm một luật: mọi nút bên trái nhỏ hơn nút cha, mọi nút bên phải lớn hơn.
 
 ```
             50
@@ -177,7 +177,7 @@ Bốn cách duyệt cây cần nhớ:
 | Postorder | Trái, phải, gốc | Xóa cây, tính toán từ lá lên gốc (ví dụ tổng dung lượng thư mục) |
 | Level-order | Từng tầng, trái sang phải | Dùng queue, giống BFS |
 
-## Heap và đồ thị
+## Heap và đồ thị (graph)
 
 **Heap** là cây nhị phân hoàn chỉnh, cất gọn trong một mảng. Với min-heap, cha luôn nhỏ hơn hoặc bằng con, nên phần tử nhỏ nhất luôn nằm ở gốc. Xem gốc `O(1)`, thêm hoặc rút gốc `O(log n)`. Max-heap thì ngược lại.
 
@@ -190,7 +190,7 @@ Hai cách lưu:
 - **Danh sách kề (adjacency list):** mỗi đỉnh giữ danh sách hàng xóm, tốn `O(V + E)` bộ nhớ. Hợp với đồ thị thưa, tức là phần lớn đồ thị thực tế. Trong TypeScript mình hay dùng `Map<string, string[]>`.
 - **Ma trận kề (adjacency matrix):** bảng `V × V`, tốn `O(V²)` bộ nhớ nhưng kiểm tra hai đỉnh có nối nhau không chỉ `O(1)`. Hợp khi đồ thị dày và nhỏ.
 
-## Bảng độ phức tạp (trường hợp trung bình)
+## Bảng độ phức tạp (average case)
 
 | Cấu trúc | Truy cập | Tìm kiếm | Chèn | Xóa |
 | --- | --- | --- | --- | --- |
@@ -203,9 +203,9 @@ Hai cách lưu:
 
 \* Ở đầu danh sách, hoặc khi đã cầm sẵn con trỏ tới nút đứng trước.
 
-## Tìm kiếm: tuyến tính và nhị phân
+## Tìm kiếm: linear search và binary search
 
-**Tìm kiếm tuyến tính** xét từng phần tử, `O(n)`, dùng được với mọi mảng. `Array.prototype.includes` và `indexOf` làm đúng như vậy.
+**Linear search** (tìm kiếm tuyến tính) xét từng phần tử, `O(n)`, dùng được với mọi mảng. `Array.prototype.includes` và `indexOf` làm đúng như vậy.
 
 **Tìm kiếm nhị phân** cần mảng **đã sắp xếp**. So với phần tử giữa, rồi bỏ một nửa không cần xét. Mảng một triệu phần tử chỉ cần tối đa 20 lần so sánh.
 
@@ -228,7 +228,7 @@ binarySearch([2, 5, 8, 12, 16, 23, 38], 23); // 5
 
 Lỗi hay gặp nhất của mình với binary search là điều kiện biên: `<` hay `<=`, `mid + 1` hay `mid`. Viết xong thì thử ngay với mảng rỗng, mảng một phần tử, và target nằm ở hai đầu.
 
-## Sắp xếp
+## Sắp xếp (sorting)
 
 | Giải thuật | Trung bình | Xấu nhất | Bộ nhớ phụ | Ổn định |
 | --- | --- | --- | --- | --- |
@@ -271,7 +271,7 @@ Trong code thật, cứ dùng `Array.prototype.sort`. Nó ổn định từ ES20
 
 Không truyền hàm so sánh thì `sort` đổi mọi thứ sang string rồi so theo từ điển. Với số, luôn truyền `(a, b) => a - b`.
 
-## Đệ quy, BFS và DFS
+## Đệ quy (recursion), BFS và DFS
 
 **Đệ quy** là hàm tự gọi lại chính nó với bài toán nhỏ hơn. Hàm đệ quy đúng luôn có hai phần: **điều kiện dừng (base case)** và **bước đệ quy** tiến dần về điều kiện dừng. Quên điều kiện dừng là gặp ngay `RangeError: Maximum call stack size exceeded`.
 
@@ -307,7 +307,7 @@ const graph = new Map([
 shortestPath(graph, "A", "F"); // 3
 ```
 
-**DFS (duyệt theo chiều sâu)** dùng stack hoặc đệ quy, đi hết một nhánh rồi mới quay lui. Hợp với kiểm tra chu trình, tìm thành phần liên thông, sắp xếp topo (ví dụ thứ tự build các package phụ thuộc nhau), giải mê cung.
+**DFS (duyệt theo chiều sâu)** dùng stack hoặc đệ quy, đi hết một nhánh rồi mới quay lui. Hợp với kiểm tra chu trình, tìm thành phần liên thông, topological sort (ví dụ thứ tự build các package phụ thuộc nhau), giải mê cung.
 
 Cả hai đều `O(V + E)`: mỗi đỉnh và mỗi cạnh được xét một lần.
 
@@ -315,7 +315,7 @@ Cả hai đều `O(V + E)`: mỗi đỉnh và mỗi cạnh được xét một l
 
 Học thuộc từng lời giải thì rất nhanh quên. Mình thấy dễ nhớ hơn khi nhận ra bài đó thuộc mẫu nào.
 
-### Hai con trỏ
+### Two pointers (hai con trỏ)
 
 Hai chỉ số chạy từ hai đầu (hoặc cùng chiều) trên mảng đã sắp xếp. Tìm cặp có tổng bằng `target` từ `O(n²)` xuống `O(n)`:
 
@@ -335,7 +335,7 @@ function pairWithSum(sorted: number[], target: number): [number, number] | null 
 pairWithSum([1, 3, 4, 6, 9, 11], 13); // [2, 4] vì 4 + 9 = 13
 ```
 
-### Cửa sổ trượt
+### Sliding window (cửa sổ trượt)
 
 Giữ một đoạn con liên tiếp, trượt hai đầu thay vì tính lại từ đầu. Ví dụ chuỗi con dài nhất không lặp ký tự:
 
@@ -357,11 +357,11 @@ function longestUniqueSubstring(s: string): number {
 longestUniqueSubstring("abcabcbb"); // 3 ("abc")
 ```
 
-### Chia để trị
+### Divide and conquer (chia để trị)
 
 Tách bài lớn thành các bài con độc lập, giải đệ quy, rồi gộp kết quả. Merge sort, quick sort và binary search ở trên đều theo mẫu này.
 
-### Tham lam
+### Greedy (tham lam)
 
 Mỗi bước chọn phương án tốt nhất trước mắt và không quay lại. Nhanh và code ngắn, nhưng chỉ đúng khi bài toán có tính chất cho phép. Ví dụ xếp được nhiều cuộc họp nhất vào một phòng: luôn chọn cuộc họp **kết thúc sớm nhất** còn xếp được.
 
@@ -384,7 +384,7 @@ maxMeetings([[1, 4], [3, 5], [0, 6], [5, 7], [8, 9], [5, 9]]); // 3
 
 Nếu chọn theo "bắt đầu sớm nhất" hay "ngắn nhất" thì có trường hợp sai. Tham lam luôn cần một lý do vì sao lựa chọn cục bộ không làm hỏng kết quả cuối.
 
-### Quy hoạch động
+### Dynamic programming (quy hoạch động)
 
 Dùng khi bài toán có **bài con lặp lại**. Fibonacci đệ quy thuần tính `fib(3)` hàng trăm lần, nên là `O(2ⁿ)`. Lưu lại kết quả thì mỗi giá trị chỉ tính một lần:
 
