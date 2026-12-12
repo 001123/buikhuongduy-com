@@ -18,7 +18,7 @@ tags: [dsa, algorithms, big-o, complexity, typescript]
 - Trong JavaScript, `includes`, `indexOf`, `slice`, spread `[...]` và `shift()` đều là `O(n)`. Đặt chúng trong vòng lặp là có ngay `O(n²)`.
 :::
 
-Bài [Căn bản DSA](/blog/dsa-fundamentals/) có một bảng Big-O để tra nhanh. Bảng đó đủ để nhận ra `O(n log n)` nhanh hơn `O(n²)`, nhưng chưa đủ để tự tính độ phức tạp cho đoạn code của chính mình, hay giải thích nó trơn tru khi người phỏng vấn hỏi "độ phức tạp của cách này là bao nhiêu, tại sao?".
+Bài [Căn bản DSA](/blog/dsa-fundamentals/) có một bảng Big-O để tra nhanh. Bảng đó đủ để nhận ra `O(n log n)` nhanh hơn `O(n²)`, nhưng chưa đủ để tự tính độ phức tạp (time complexity, space complexity) cho đoạn code của chính mình, hay giải thích nó trơn tru khi người phỏng vấn hỏi "độ phức tạp của cách này là bao nhiêu, tại sao?".
 
 Bài này đi sâu vào đúng phần đó. Mọi đoạn code đều là TypeScript, đã chạy trên Node 22, và các con số thời gian là mình đo trên máy thật. Muốn ôn nhanh thì bấm **TL;DR**, muốn đọc phần định nghĩa toán và các chi phí ẩn thì chọn **Mở rộng**.
 
@@ -26,8 +26,8 @@ Bài này đi sâu vào đúng phần đó. Mọi đoạn code đều là TypeSc
 
 Thuật toán là một chuỗi bước nhận input và trả về output. Trong bài tập và phỏng vấn, mình ngầm hiểu thêm hai điều kiện:
 
-1. **Tất định**: cùng một input thì luôn ra cùng output.
-2. **Đúng với mọi input hợp lệ**, không chỉ ví dụ trong đề.
+1. **Deterministic** (tất định): cùng một input thì luôn ra cùng output.
+2. **Correct** với mọi **valid input** (input hợp lệ), không chỉ ví dụ trong đề.
 
 Điều kiện thứ hai hay bị quên hơn. Ví dụ tìm giá rẻ nhất trong danh sách giá sản phẩm:
 
@@ -53,7 +53,7 @@ function findCheapest(prices: number[]): number {
 findCheapest([120, 45, 80]); // 45
 ```
 
-Hàm này giả định mảng không rỗng. Đó là một phần của "input hợp lệ", và khi phỏng vấn mình nói rõ giả định đó ra trước khi code. Đúng rồi mới tới chuyện nhanh hay chậm.
+Hàm này giả định mảng không rỗng. Đó là một phần của "valid input", và khi phỏng vấn mình nói rõ giả định đó ra trước khi code. Đúng rồi mới tới chuyện nhanh hay chậm.
 
 ## Biến trong Big O là do bạn đặt
 
@@ -81,8 +81,8 @@ Một vài lựa chọn biến hay gặp:
 | Input | Biến thường dùng |
 | --- | --- |
 | Một mảng hoặc chuỗi | `n` là độ dài |
-| Ma trận, lưới | `r` hàng, `c` cột (hoặc `m × n`) |
-| Đồ thị | `V` đỉnh, `E` cạnh |
+| Ma trận (matrix), lưới (grid) | `r` hàng, `c` cột (hoặc `m × n`) |
+| Đồ thị (graph) | `V` đỉnh (vertex), `E` cạnh (edge) |
 | Danh sách chuỗi | `n` chuỗi, `L` độ dài chuỗi dài nhất |
 | Một con số `n` | Chính giá trị `n` (ví dụ vòng lặp tới `n`) |
 
@@ -94,9 +94,9 @@ Còn một giả định ngầm: mỗi phép cộng, nhân, so sánh số nguyê
 
 `O(3n)`, `O(n / 2)` và `O(1000n)` đều viết là `O(n)`.
 
-Lý do: Big O hỏi "khi `n` tăng gấp đôi thì sao?". Thuật toán A tốn `n` bước, B tốn `5n` bước. Gấp đôi `n` thì cả hai cùng tốn gấp đôi. Gấp mười thì cả hai gấp mười. B chậm hơn A năm lần ở mọi kích thước, nhưng **dáng tăng** của hai đường giống hệt nhau. Big O chỉ quan tâm cái dáng đó.
+Lý do: Big O hỏi "khi `n` tăng gấp đôi thì sao?". Thuật toán A tốn `n` bước, B tốn `5n` bước. Gấp đôi `n` thì cả hai cùng tốn gấp đôi. Gấp mười thì cả hai gấp mười. B chậm hơn A năm lần ở mọi kích thước, nhưng **dáng tăng** (growth rate) của hai đường giống hệt nhau. Big O chỉ quan tâm cái dáng đó.
 
-### Giữ số hạng lớn nhất
+### Giữ số hạng lớn nhất (dominant term)
 
 `O(n² + 100n + 5000)` viết là `O(n²)`. Khi `n = 10`, số `5000` chiếm phần lớn. Khi `n = 1.000.000` thì `n²` là một nghìn tỷ, còn `100n + 5000` chỉ khoảng một trăm triệu, tức chưa tới 0,01%. Big O xét lúc `n` tiến tới vô cùng, nên số hạng nhỏ bị bỏ.
 
@@ -176,15 +176,15 @@ halvings(1_000_000); // 19
 halvings(1_000_000_000); // 29
 ```
 
-Input tăng một nghìn lần mà số bước chỉ thêm 10. Đó là lý do tìm kiếm nhị phân trên một tỷ phần tử chỉ mất khoảng 30 lần so sánh.
+Input tăng một nghìn lần mà số bước chỉ thêm 10. Đó là lý do binary search (tìm kiếm nhị phân) trên một tỷ phần tử chỉ mất khoảng 30 lần so sánh.
 
 Dấu hiệu nhận ra `O(log n)`: mỗi bước, phần việc còn lại **bị chia theo một tỉ lệ** (một nửa, một phần ba...), chứ không bớt đi một lượng cố định. Bớt 1 mỗi bước là `O(n)`. Chia đôi mỗi bước là `O(log n)`.
 
 Ngoài binary search, `log n` còn xuất hiện ở:
 
-- Chiều cao cây cân bằng (BST cân bằng, heap): đi từ gốc xuống lá mất `O(log n)`.
+- Chiều cao cây cân bằng (balanced tree: BST cân bằng, heap): đi từ gốc xuống lá mất `O(log n)`.
 - Số chữ số của một số: số `n` có khoảng `log₁₀ n` chữ số, nên vòng lặp tách từng chữ số là `O(log n)`.
-- Lũy thừa nhanh: tính `base^exp` bằng cách chia đôi số mũ.
+- Lũy thừa nhanh (fast exponentiation): tính `base^exp` bằng cách chia đôi số mũ.
 
 ```ts
 function power(base: number, exp: number): number {
@@ -200,13 +200,13 @@ function power(base: number, exp: number): number {
 power(3, 13); // 1594323, chỉ 4 vòng lặp thay vì 13 phép nhân
 ```
 
-Cơ số của logarit không quan trọng trong Big O. `log₂ n` và `log₁₀ n` chỉ khác nhau một hằng số (`log₂ n ≈ 3,32 · log₁₀ n`), và hằng số thì bị bỏ. Nên người ta viết gọn `O(log n)`.
+Cơ số (base) của logarit không quan trọng trong Big O. `log₂ n` và `log₁₀ n` chỉ khác nhau một hằng số (`log₂ n ≈ 3,32 · log₁₀ n`), và hằng số thì bị bỏ. Nên người ta viết gọn `O(log n)`.
 
 `O(n log n)` là `n` lần một việc `O(log n)`, hoặc `log n` tầng mà mỗi tầng xử lý `n` phần tử. Merge sort là ví dụ của kiểu thứ hai: chia đôi mảng `log n` lần, mỗi tầng trộn lại tổng cộng `n` phần tử.
 
 ## Best, average và worst case
 
-Cùng một thuật toán, input khác nhau có thể cho số bước rất khác nhau. Tìm tuyến tính là ví dụ dễ thấy nhất:
+Cùng một thuật toán, input khác nhau có thể cho số bước rất khác nhau. Linear search (tìm tuyến tính) là ví dụ dễ thấy nhất:
 
 ```ts
 function linearSearch(items: number[], target: number): number {
@@ -227,7 +227,7 @@ Average case đáng nhắc khi nó khác hẳn worst case và là thứ bạn g�
 
 | Thuật toán | Average | Worst | Khi nào chạm worst |
 | --- | --- | --- | --- |
-| Tra `Map` / `Set` | `O(1)` | `O(n)` | Quá nhiều key đụng độ |
+| Tra `Map` / `Set` | `O(1)` | `O(n)` | Quá nhiều key đụng độ (hash collision) |
 | Quick sort | `O(n log n)` | `O(n²)` | Pivot tệ liên tục |
 | Chèn vào BST không cân bằng | `O(log n)` | `O(n)` | Chèn dữ liệu đã sắp xếp |
 
@@ -235,13 +235,13 @@ Khi phỏng vấn mà nói "tra `Map` là `O(1)`", mình nói thêm "trung bình
 
 ## Space complexity: tính những gì
 
-Space complexity là bộ nhớ **phụ** thuật toán cấp thêm, tính theo kích thước input. Theo quy ước chung:
+Space complexity là bộ nhớ **phụ** (auxiliary space) thuật toán cấp thêm, tính theo kích thước input. Theo quy ước chung:
 
 - **Không tính input.** Mảng được truyền vào đã tồn tại trước khi hàm chạy.
 - **Thường không tính output**, trừ khi người hỏi muốn tính. Trả về mảng kết quả `n` phần tử là bắt buộc, nó không nói lên gì về thuật toán.
 - **Có tính call stack.** Đây là chỗ hay bị bỏ sót.
 
-Đảo ngược mảng tại chỗ chỉ cần hai biến chỉ số, nên là `O(1)` bộ nhớ:
+Đảo ngược mảng in-place (tại chỗ) chỉ cần hai biến chỉ số, nên là `O(1)` bộ nhớ:
 
 ```ts
 function reverseInPlace(arr: number[]): void {
@@ -268,7 +268,7 @@ sumRecursive(new Array(200_000).fill(1)); // RangeError: Maximum call stack size
 
 `n` frame là `O(n)` bộ nhớ. Trên Node 22, mảng 200.000 phần tử đã làm tràn stack. Viết bằng vòng lặp thì vẫn `O(n)` thời gian nhưng chỉ `O(1)` bộ nhớ.
 
-Một bẫy nữa là `slice` trong đệ quy. Bản tìm kiếm nhị phân này trông gọn:
+Một bẫy nữa là `slice` trong đệ quy. Bản binary search này trông gọn:
 
 ```ts
 function containsSlice(sorted: number[], target: number): boolean {
@@ -281,7 +281,7 @@ function containsSlice(sorted: number[], target: number): boolean {
 }
 ```
 
-Mỗi lần `slice` chép nửa mảng còn lại. Tổng số phần tử bị chép là `n/2 + n/4 + ...` ≈ `n`, nên thời gian thành `O(n)`, chậm ngang tìm tuyến tính. Bộ nhớ cũng là `O(n)`. Bản đúng giữ hai chỉ số `lo` và `hi` trên mảng gốc, được `O(log n)` thời gian và `O(1)` bộ nhớ.
+Mỗi lần `slice` chép nửa mảng còn lại. Tổng số phần tử bị chép là `n/2 + n/4 + ...` ≈ `n`, nên thời gian thành `O(n)`, chậm ngang linear search. Bộ nhớ cũng là `O(n)`. Bản đúng giữ hai chỉ số `lo` và `hi` trên mảng gốc, được `O(log n)` thời gian và `O(1)` bộ nhớ.
 
 ## Độ phức tạp của đệ quy
 
@@ -314,9 +314,9 @@ function fibMemo(n: number, memo = new Map<number, number>()): number {
 fibMemo(50); // 12586269025
 ```
 
-Thời gian còn `O(n)`, bộ nhớ `O(n)` cho `Map` cộng call stack. Đổi bộ nhớ lấy thời gian, đúng ý đã nói trong bài Căn bản DSA. Đây cũng là cửa ngõ vào quy hoạch động.
+Thời gian còn `O(n)`, bộ nhớ `O(n)` cho `Map` cộng call stack. Đổi bộ nhớ lấy thời gian, đúng ý đã nói trong bài Căn bản DSA. Đây cũng là cửa ngõ vào dynamic programming (quy hoạch động).
 
-## Chi phí ẩn trong JavaScript
+## Chi phí ẩn (hidden cost) trong JavaScript
 
 Phần này mình thấy hữu ích nhất khi review code frontend. Một dòng code ngắn không có nghĩa là `O(1)`. Những hàm sau đều duyệt hoặc chép cả mảng:
 
@@ -333,7 +333,7 @@ Phần này mình thấy hữu ích nhất khi review code frontend. Một dòng
 Đặt một trong số đó vào vòng lặp là `O(n)` thành `O(n²)`. Hai mẫu mình gặp nhiều nhất:
 
 ```ts
-// Khử trùng lặp bằng includes: O(n²)
+// Dedupe (khử trùng lặp) bằng includes: O(n²)
 function dedupeSlow(items: number[]): number[] {
   const out: number[] = [];
   for (const x of items) if (!out.includes(x)) out.push(x); // includes duyệt cả out
@@ -350,7 +350,7 @@ Số đo trên Node 22:
 
 | Việc | Cách chậm | Cách nhanh |
 | --- | --- | --- |
-| Khử trùng lặp 50.000 số | `includes`: ~670 ms | `new Set(items)`: ~2,5 ms |
+| Dedupe 50.000 số | `includes`: ~670 ms | `new Set(items)`: ~2,5 ms |
 | Nhân đôi 20.000 số trong `reduce` | `[...acc, x]`: ~1.150 ms | `acc.push(x)`: ~0,8 ms |
 
 Cả hai cách chậm đều trông "functional" và gọn gàng. Với 50 phần tử thì không ai thấy. Khi dữ liệu thật lên vài chục nghìn dòng (bảng admin, danh sách log, kết quả search), UI đứng hình hơn một giây.
@@ -360,7 +360,7 @@ Cả hai cách chậm đều trông "functional" và gọn gàng. Với 50 phầ
 Big O cho biết dáng tăng. Nó không cho biết đoạn code nào nhanh hơn ở kích thước bạn đang có. Một vài điều mình rút ra:
 
 - **Hằng số vẫn quan trọng khi `n` nhỏ.** Hàm `stamp` ở trên là `O(n)` nhưng chậm hơn vòng lặp thường hàng trăm lần. Insertion sort `O(n²)` thắng merge sort với mảng vài chục phần tử, nên TimSort của V8 dùng insertion sort cho các đoạn ngắn.
-- **Bộ nhớ liền kề nhanh hơn trên thực tế.** Duyệt mảng nhanh hơn duyệt danh sách liên kết cùng `O(n)`, vì CPU đọc trước được các ô kế tiếp vào cache.
+- **Bộ nhớ liền kề (contiguous memory) nhanh hơn trên thực tế.** Duyệt mảng nhanh hơn duyệt linked list (danh sách liên kết) cùng `O(n)`, vì CPU đọc trước được các ô kế tiếp vào cache.
 - **Đo trước khi tối ưu.** Big O giúp loại sớm những cách chắc chắn không chạy nổi. Còn giữa hai cách cùng độ phức tạp, chỉ đo mới biết.
 - **Dùng giới hạn `n` của đề để đoán độ phức tạp cần đạt.** Bảng ước lượng nằm trong phần Mở rộng của bài [Căn bản DSA](/blog/dsa-fundamentals/).
 
@@ -371,7 +371,7 @@ Khi ôn phỏng vấn, mình nhận ra hiểu rồi vẫn chưa đủ, phải n�
 1. **Đặt biến**: "Gọi `n` là số đơn hàng, `m` là số người dùng."
 2. **Chỉ ra phần tốn nhất**: "Vòng lặp chính chạy `n` lần, mỗi lần tra `Map` mất `O(1)` trung bình."
 3. **Kết luận cả hai**: "Nên thời gian là `O(n + m)`, bộ nhớ `O(m)` cho cái `Map`."
-4. **Nêu đánh đổi nếu có**: "Nếu không được dùng thêm bộ nhớ thì sắp xếp rồi dùng hai con trỏ, `O(n log n)` thời gian."
+4. **Nêu trade-off (đánh đổi) nếu có**: "Nếu không được dùng thêm bộ nhớ thì sắp xếp rồi dùng two pointers (hai con trỏ), `O(n log n)` thời gian."
 
 Người phỏng vấn hỏi độ phức tạp chủ yếu để xem bạn hiểu code mình vừa viết, hay chỉ nhớ lời giải. Bước 1 và 2 là phần chứng minh điều đó.
 
@@ -418,18 +418,18 @@ function d(nums: number[]): boolean {
 :::advanced
 ### O, Ω và Θ
 
-Theo định nghĩa toán, `f(n) = O(g(n))` nghĩa là có hằng số `c > 0` và `n₀` sao cho `f(n) ≤ c · g(n)` với mọi `n ≥ n₀`. Tức `g` là **chặn trên**. Theo định nghĩa này, tìm tuyến tính cũng "là" `O(n²)`, chỉ là chặn trên quá lỏng.
+Theo định nghĩa toán, `f(n) = O(g(n))` nghĩa là có hằng số `c > 0` và `n₀` sao cho `f(n) ≤ c · g(n)` với mọi `n ≥ n₀`. Tức `g` là **upper bound** (chặn trên). Theo định nghĩa này, linear search cũng "là" `O(n²)`, chỉ là chặn trên quá lỏng.
 
-- `Ω(g(n))` là chặn dưới: `f(n) ≥ c · g(n)` khi `n` đủ lớn.
-- `Θ(g(n))` là chặn chặt: vừa `O` vừa `Ω`.
+- `Ω(g(n))` là lower bound (chặn dưới): `f(n) ≥ c · g(n)` khi `n` đủ lớn.
+- `Θ(g(n))` là tight bound (chặn chặt): vừa `O` vừa `Ω`.
 
-Trong giới lập trình, "Big O" thường được dùng với nghĩa của `Θ`: chặn chặt nhất mình chứng minh được. Khi người ta nói "merge sort là `O(n log n)`", ý họ là `Θ(n log n)`. Biết sự khác biệt này đủ để trả lời nếu bị hỏi, còn khi giao tiếp thì cứ dùng `O` như mọi người.
+Trong giới lập trình, "Big O" thường được dùng với nghĩa của `Θ`: tight bound chặt nhất mình chứng minh được. Khi người ta nói "merge sort là `O(n log n)`", ý họ là `Θ(n log n)`. Biết sự khác biệt này đủ để trả lời nếu bị hỏi, còn khi giao tiếp thì cứ dùng `O` như mọi người.
 
 Một hiểu lầm hay gặp: worst/best case và `O`/`Ω` là hai trục khác nhau. "Worst case" chọn **input nào**. `O`/`Ω`/`Θ` mô tả **hàm số bước** của input đó. Quick sort có worst case là `Θ(n²)` và average case là `Θ(n log n)`.
 
 ### Amortized: chứng minh `push` là `O(1)`
 
-Bài Căn bản DSA đã nói `push` vào mảng động là amortized `O(1)`. Đây là lý do cụ thể. Giả sử mảng bắt đầu sức chứa 1 và gấp đôi mỗi khi đầy. Sau `n` lần `push`, các lần chép xảy ra khi kích thước là 1, 2, 4, ..., tới lũy thừa của 2 lớn nhất dưới `n`. Tổng số phần tử bị chép là `1 + 2 + 4 + ... < 2n`. Chia đều cho `n` lần `push`, mỗi lần tốn chưa tới 2 lần chép thêm: hằng số.
+Bài Căn bản DSA đã nói `push` vào dynamic array (mảng động) là amortized `O(1)`. Đây là lý do cụ thể. Giả sử mảng bắt đầu với capacity (sức chứa) 1 và gấp đôi mỗi khi đầy. Sau `n` lần `push`, các lần chép xảy ra khi kích thước là 1, 2, 4, ..., tới lũy thừa của 2 lớn nhất dưới `n`. Tổng số phần tử bị chép là `1 + 2 + 4 + ... < 2n`. Chia đều cho `n` lần `push`, mỗi lần tốn chưa tới 2 lần chép thêm: hằng số.
 
 Mình mô phỏng để kiểm tra:
 
@@ -458,11 +458,11 @@ Amortized khác average case. Average case lấy trung bình trên **các input 
 
 ### Định lý thợ (Master theorem), bản rút gọn
 
-Với hàm chia để trị có dạng `T(n) = a · T(n / b) + O(nᵈ)` (chia thành `a` bài con kích thước `n/b`, tốn `nᵈ` để chia và gộp):
+Với hàm divide and conquer (chia để trị) có dạng `T(n) = a · T(n / b) + O(nᵈ)` (chia thành `a` subproblem (bài toán con) kích thước `n/b`, tốn `nᵈ` để chia và gộp):
 
 - `a < bᵈ`: `O(nᵈ)`, phần gộp lấn át.
 - `a = bᵈ`: `O(nᵈ log n)`.
-- `a > bᵈ`: `O(n^(log_b a))`, số bài con lấn át.
+- `a > bᵈ`: `O(n^(log_b a))`, số subproblem lấn át.
 
 Merge sort: `a = 2`, `b = 2`, `d = 1`, rơi vào trường hợp giữa, ra `O(n log n)`. Binary search: `a = 1`, `b = 2`, `d = 0`, cũng trường hợp giữa, ra `O(log n)`. Bản `containsSlice` ở trên có `d = 1` vì `slice` tốn `O(n)`: `a = 1 < 2¹`, ra `O(n)`, khớp với phân tích bằng tay.
 

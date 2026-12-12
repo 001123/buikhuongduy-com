@@ -1,7 +1,7 @@
 ---
 title: "Cấu trúc dữ liệu trong TypeScript: tự cài đặt từ mảng tới trie"
 seoTitle: "Cấu trúc dữ liệu trong TypeScript: cài đặt và khi nào dùng"
-description: "Đi sâu vào cấu trúc dữ liệu bằng TypeScript: mảng trong V8, LRU cache, monotonic stack, deque vòng, tự viết hash table, BST, priority queue và Dijkstra, sắp xếp topo, Union-Find, trie. Kèm bảng độ phức tạp và cách chọn cấu trúc theo thao tác cần làm."
+description: "Đi sâu vào cấu trúc dữ liệu bằng TypeScript: mảng trong V8, LRU cache, monotonic stack, deque vòng, tự viết hash table, BST, priority queue và Dijkstra, topological sort, Union-Find, trie. Kèm bảng độ phức tạp và cách chọn cấu trúc theo thao tác cần làm."
 pubDate: 2026-12-06T12:00:00+07:00
 category: dsa
 tags: [dsa, data-structures, typescript, javascript, algorithms]
@@ -12,7 +12,7 @@ tags: [dsa, data-structures, typescript, javascript, algorithms]
 - `Map` giữ thứ tự chèn, nên một LRU cache chỉ cần `delete` rồi `set` lại. Ở ngôn ngữ khác, LRU là doubly linked list ghép với hash table.
 - **Monotonic stack** giải "phần tử lớn hơn kế tiếp" trong `O(n)`. **Deque** dùng mảng vòng (ring buffer) cho thêm/bớt hai đầu `O(1)`, thay cho `shift()` vốn là `O(n)`.
 - Hash table tự viết: hàm băm, bucket, **load factor** 0,75 và resize. Dùng `Map` thay object khi key do người dùng nhập vào.
-- BST thường lệch thành danh sách khi chèn dữ liệu đã sắp xếp. JavaScript không có TreeMap, nên với dữ liệu vừa phải mình dùng mảng đã sắp xếp cộng tìm kiếm nhị phân.
+- BST thường lệch thành danh sách khi chèn dữ liệu đã sắp xếp. JavaScript không có TreeMap, nên với dữ liệu vừa phải mình dùng mảng đã sắp xếp cộng binary search.
 - **Priority queue** generic chạy được Dijkstra. **Sắp xếp topo** (Kahn) cho thứ tự build. **Union-Find** gom nhóm gần như `O(1)`. **Trie** cho tìm theo tiền tố (autocomplete, router).
 :::
 
@@ -49,7 +49,7 @@ Hai điều mình rút ra:
 
 Chênh lệch giữa packed và holey thường nhỏ, đừng tối ưu sớm. Nhưng thói quen tốt thì không tốn gì: tạo mảng bằng `Array.from` hoặc `push` dần, không để lỗ, không trộn kiểu. Với dữ liệu số lớn (pixel, tọa độ, ma trận), dùng **typed array** như `Float64Array`, `Int32Array`: bộ nhớ liền kề thật sự, mỗi phần tử đúng 8 hoặc 4 byte.
 
-## Danh sách liên kết: nhân vật chính của LRU cache
+## Linked list (danh sách liên kết): nhân vật chính của LRU cache
 
 Linked list ít khi đứng một mình trong code JavaScript. Nó hay xuất hiện làm "xương sống" cho cấu trúc khác. Ví dụ quen thuộc nhất là **LRU cache** (Least Recently Used): cache có giới hạn, đầy thì bỏ phần tử lâu nhất không ai dùng.
 
@@ -199,7 +199,7 @@ class Deque<T> {
 }
 ```
 
-Một bài cần đúng deque: **giá trị lớn nhất trong mỗi cửa sổ trượt kích thước `k`**. Deque giữ chỉ số theo giá trị giảm dần. Phần tử mới vào thì đá hết những phần tử nhỏ hơn ở đuôi (chúng không bao giờ làm max được nữa). Phần tử ở đầu trượt ra khỏi cửa sổ thì bỏ.
+Một bài cần đúng deque: **giá trị lớn nhất trong mỗi sliding window kích thước `k`**. Deque giữ chỉ số theo giá trị giảm dần. Phần tử mới vào thì đá hết những phần tử nhỏ hơn ở đuôi (chúng không bao giờ làm max được nữa). Phần tử ở đầu trượt ra khỏi cửa sổ thì bỏ.
 
 ```ts
 function maxSlidingWindow(nums: number[], k: number): number[] {
@@ -221,7 +221,7 @@ Mỗi chỉ số vào và ra deque tối đa một lần, nên cả bài `O(n)`.
 
 ## Hash table: tự viết một cái để hiểu `Map`
 
-Tự cài một hash table nhỏ giúp mình hiểu tại sao `Map` nhanh, và khi nào nó có thể chậm. Bản dưới dùng **chaining**: mỗi bucket là một mảng nhỏ chứa các cặp key–value đụng độ.
+Tự cài một hash table nhỏ giúp mình hiểu tại sao `Map` nhanh, và khi nào nó có thể chậm. Bản dưới dùng **chaining**: mỗi bucket là một mảng nhỏ chứa các cặp key–value bị đụng độ (collision).
 
 ```ts
 class HashTable<V> {
@@ -276,7 +276,7 @@ class HashTable<V> {
 }
 ```
 
-**Load factor** là số phần tử chia số bucket. Càng cao thì bucket càng dài, tra cứu càng chậm. Giữ nó dưới khoảng 0,75 và nhân đôi khi vượt là cách Java `HashMap` mặc định làm. Lần resize tốn `O(n)`, nhưng chia đều cho các lần `set` thì vẫn là `O(1)` khấu hao, giống `push` của mảng động.
+**Load factor** là số phần tử chia số bucket. Càng cao thì bucket càng dài, tra cứu càng chậm. Giữ nó dưới khoảng 0,75 và nhân đôi khi vượt là cách Java `HashMap` mặc định làm. Lần resize tốn `O(n)`, nhưng chia đều cho các lần `set` thì vẫn là amortized `O(1)`, giống `push` của dynamic array.
 
 Mình chèn 100 key vào bản trên thì số bucket tăng từ 8 lên 256 sau 5 lần resize.
 
@@ -300,7 +300,7 @@ Quy tắc của mình: object cho dữ liệu có **hình dạng cố định** 
 
 Cần gắn dữ liệu phụ vào một object mà không giữ nó sống mãi (ví dụ cache kết quả tính theo DOM node) thì dùng `WeakMap`. Object bị thu gom thì entry cũng biến mất.
 
-## Cây tìm kiếm nhị phân: phần xóa nút mới khó
+## Binary search tree (BST): phần xóa nút mới khó
 
 Tìm và chèn trong BST khá thẳng: nhỏ hơn rẽ trái, lớn hơn rẽ phải. Xóa có ba trường hợp:
 
@@ -344,7 +344,7 @@ Với cây `50, 30, 70, 20, 40, 60, 80` ở bài trước, xóa 50 thì 60 lên 
 
 Còn chèn `1, 2, 3, ..., 1000` theo thứ tự thì sao? Mình đo chiều cao cây: **1000**. Cây lệch thành một đường thẳng, mọi thao tác về `O(n)`, và hàm đệ quy ở trên có nguy cơ tràn stack. Cây tự cân bằng (AVL, Red-Black) xoay nút sau mỗi lần chèn để giữ chiều cao `O(log n)`. Java có `TreeMap`, C++ có `std::map`, còn JavaScript **không có** cấu trúc nào như vậy sẵn.
 
-Thực tế mình xử lý thế nào? Với vài nghìn tới vài chục nghìn phần tử, một **mảng đã sắp xếp** cộng tìm kiếm nhị phân thường là đủ:
+Thực tế mình xử lý thế nào? Với vài nghìn tới vài chục nghìn phần tử, một **mảng đã sắp xếp** cộng binary search thường là đủ:
 
 ```ts
 // chỉ số đầu tiên có a[i] >= x (giống bisect_left của Python)
@@ -453,13 +453,13 @@ dijkstra(roads, "A"); // A: 0, C: 1, B: 3 (qua C), D: 4 (qua C rồi B)
 
 Heap không hỗ trợ "giảm khoảng cách của một đỉnh" một cách rẻ, nên mình cứ đẩy bản ghi mới vào và bỏ qua bản ghi cũ khi lấy ra. Cách này đơn giản và đủ nhanh: `O((V + E) log V)`.
 
-## Đồ thị: sắp xếp topo và Union-Find
+## Đồ thị (graph): topological sort và Union-Find
 
 BFS và DFS bài trước đã có. Hai công cụ đồ thị mình thấy hữu ích nhất ngoài đời là hai cái dưới đây.
 
-### Sắp xếp topo: build cái gì trước
+### Topological sort: build cái gì trước
 
-Một monorepo có `app` cần `ui` và `api`, cả hai cần `utils`. Build theo thứ tự nào? Đây là **sắp xếp topo** trên đồ thị có hướng không chu trình (DAG). Thuật toán Kahn: đếm số phụ thuộc chưa xong của mỗi gói (**in-degree**), gói nào về 0 thì cho vào hàng đợi.
+Một monorepo có `app` cần `ui` và `api`, cả hai cần `utils`. Build theo thứ tự nào? Đây là **topological sort** (sắp xếp topo) trên đồ thị có hướng không chu trình (DAG, directed acyclic graph). Thuật toán Kahn: đếm số phụ thuộc chưa xong của mỗi gói (**in-degree**), gói nào về 0 thì cho vào hàng đợi.
 
 ```ts
 function topoSort(deps: Record<string, string[]>): string[] {
@@ -540,7 +540,7 @@ Hai mẹo **nén đường** và **gộp theo rank** đưa chi phí mỗi thao t
 
 `union` trả về `false` khi hai đầu đã cùng nhóm, tức là cạnh đó tạo vòng. Đó là lõi của thuật toán Kruskal tìm cây khung nhỏ nhất. Ngoài bài tập, mình thấy nó hợp cho các việc như gộp tài khoản trùng (cùng email hoặc số điện thoại), đếm số vùng liền nhau trên lưới.
 
-## Trie: tìm theo tiền tố
+## Trie: tìm theo prefix (tiền tố)
 
 **Trie** (cây tiền tố) lưu chuỗi theo từng ký tự. Các từ chung tiền tố dùng chung đường đi từ gốc. Tìm một từ hay một tiền tố mất `O(L)` với `L` là độ dài chuỗi, không phụ thuộc có bao nhiêu từ trong trie.
 
@@ -624,7 +624,7 @@ Trie là lựa chọn tự nhiên cho cache gợi ý phía client trong bài [th
 | Mảng đã sắp xếp | Tìm / chèn | `O(log n)` / `O(n)` |
 | LRU cache (`Map` hoặc DLL + hash) | `get`, `set` | `O(1)` |
 | Monotonic stack | Cả lượt duyệt | `O(n)` tổng |
-| Deque (ring buffer) | Thêm, bớt hai đầu | `O(1)` khấu hao |
+| Deque (ring buffer) | Thêm, bớt hai đầu | amortized `O(1)` |
 | Hash table | Tìm, thêm, xóa | `O(1)` trung bình, `O(n)` xấu nhất |
 | BST thường | Tìm, thêm, xóa | `O(log n)` trung bình, `O(n)` khi lệch |
 | BST cân bằng (AVL, Red-Black) | Tìm, thêm, xóa | `O(log n)` |
