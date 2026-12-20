@@ -2,6 +2,7 @@
 /** Compact interactive recruiter mini-game to check how well Duy fits a hiring team. */
 import type { Lang } from "../i18n/ui";
 import { email, socials } from "../data/profile";
+import { serializeJsonForScript } from "../lib/seo";
 
 interface Props {
   lang: Lang;
@@ -181,7 +182,7 @@ const content: Record<
 };
 
 const c = content[lang];
-const quizData = JSON.stringify({
+const quizData = serializeJsonForScript({
   email,
   mailSubject: c.mailSubject,
   mailBodyIntro: c.mailBodyIntro,

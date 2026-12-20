@@ -1,6 +1,7 @@
 import { cvPdfPath, cvUrl, email, socials } from "../data/profile";
 import { defaultLang, homePath, languages, locales, sectionPaths, ui, type Lang } from "../i18n/ui";
 import type { PageDates } from "./git-dates";
+export { serializeJsonForScript } from "./json";
 
 /** schema.org type of the page itself. */
 export type PageType = "WebPage" | "ProfilePage" | "ContactPage" | "CollectionPage" | "SearchResultsPage";
