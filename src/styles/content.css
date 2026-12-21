@@ -317,9 +317,20 @@ html.dark #media-viewer svg marker path {
 }
 
 html.dark figure.mermaid svg .labelBkg,
-html.dark figure.mermaid svg .edgeLabel rect,
+html.dark figure.mermaid svg .edgeLabel,
+html.dark figure.mermaid svg .edgeLabel p,
 html.dark #media-viewer svg .labelBkg,
-html.dark #media-viewer svg .edgeLabel rect {
+html.dark #media-viewer svg .edgeLabel,
+html.dark #media-viewer svg .edgeLabel p {
+  background-color: var(--surface) !important;
+}
+
+html.dark figure.mermaid svg .edgeLabel rect,
+html.dark figure.mermaid svg .relationshipLabelBox,
+html.dark figure.mermaid svg .labelBox,
+html.dark #media-viewer svg .edgeLabel rect,
+html.dark #media-viewer svg .relationshipLabelBox,
+html.dark #media-viewer svg .labelBox {
   background-color: var(--surface) !important;
   fill: var(--surface) !important;
 }
@@ -327,13 +338,19 @@ html.dark #media-viewer svg .edgeLabel rect {
 html.dark figure.mermaid svg text,
 html.dark figure.mermaid svg tspan,
 html.dark figure.mermaid svg .nodeLabel,
+html.dark figure.mermaid svg .nodeLabel p,
 html.dark figure.mermaid svg .edgeLabel,
+html.dark figure.mermaid svg .edgeLabel p,
 html.dark figure.mermaid svg .cluster-label,
+html.dark figure.mermaid svg .cluster span,
 html.dark #media-viewer svg text,
 html.dark #media-viewer svg tspan,
 html.dark #media-viewer svg .nodeLabel,
+html.dark #media-viewer svg .nodeLabel p,
 html.dark #media-viewer svg .edgeLabel,
-html.dark #media-viewer svg .cluster-label {
+html.dark #media-viewer svg .edgeLabel p,
+html.dark #media-viewer svg .cluster-label,
+html.dark #media-viewer svg .cluster span {
   fill: var(--fg) !important;
   color: var(--fg) !important;
 }
