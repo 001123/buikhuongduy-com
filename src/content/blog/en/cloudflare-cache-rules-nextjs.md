@@ -206,8 +206,17 @@ type CloudflarePurgeResponse = {
 };
 
 export async function POST(req: Request) {
+  // Fail closed: without this check, a missing env var matches a missing secret
+  const expectedSecret = process.env.REVALIDATE_SECRET;
+  if (!expectedSecret) {
+    return NextResponse.json(
+      { error: "REVALIDATE_SECRET is not configured" },
+      { status: 500 }
+    );
+  }
+
   const { path, secret } = await req.json();
-  if (secret !== process.env.REVALIDATE_SECRET) {
+  if (secret !== expectedSecret) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//")) {
@@ -220,6 +229,7 @@ export async function POST(req: Request) {
 
   // 2. Then purge Cloudflare's edge copy
   const url = `https://example.com${path}`;
+  // fetch rejects on network errors, so turn that into null and handle it below
   const purgeRes = await fetch(
     `https://api.cloudflare.com/client/v4/zones/${process.env.CF_ZONE_ID}/purge_cache`,
     {
@@ -230,16 +240,16 @@ export async function POST(req: Request) {
       },
       body: JSON.stringify({ files: [url] }),
     }
-  );
+  ).catch(() => null);
 
   const purgeData = (await purgeRes
-    .json()
-    .catch(() => null)) as CloudflarePurgeResponse | null;
+    ?.json()
+    .catch(() => null)) as CloudflarePurgeResponse | null | undefined;
 
-  if (!purgeRes.ok || !purgeData?.success) {
+  if (!purgeRes?.ok || !purgeData?.success) {
     return NextResponse.json(
       {
-        revalidated: false,
+        purged: false,
         error: "Cloudflare purge failed",
         errors: purgeData?.errors ?? [],
       },
@@ -247,15 +257,16 @@ export async function POST(req: Request) {
     );
   }
 
-  return NextResponse.json({ revalidated: true, url });
+  return NextResponse.json({ purged: true, url });
 }
 ```
 
-Three details matter when wiring this webhook up:
+Four details matter when wiring this webhook up:
 
 - **Keep the order strict:** always call `revalidatePath` / `revalidateTag` before purging Cloudflare. Purging Cloudflare first creates a race where the next visitor fetches from origin before Next.js has invalidated its cache, refilling Cloudflare with the stale HTML.
 - **Avoid `revalidateTag(tag, "max")` right before a CDN purge:** per Next.js 16's [`revalidateTag`](https://nextjs.org/docs/app/api-reference/functions/revalidateTag) docs, `"max"` uses stale-while-revalidate. The first request after the purge still receives stale HTML from origin while Next.js refreshes in the background, causing Cloudflare to cache that stale response for another full Edge TTL. In a Route Handler or webhook (where `updateTag` is unavailable), pass `revalidateTag(tag, { expire: 0 })` so the next request waits for fresh output before Cloudflare caches it.
-- **Check both `purgeRes.ok` and `purgeData?.success`:** `fetch` does not reject on 401/403/429 responses, and [Cloudflare's Purge API](https://developers.cloudflare.com/api/resources/cache/methods/purge/) only confirms acceptance when HTTP 200 comes back with `success: true` in the JSON body. Returning `502` on failure lets your CMS retry instead of silently leaving stale pages on the edge.
+- **Handle every way the purge can fail:** `fetch` rejects on network errors but resolves normally on 401/403/429 responses, and [Cloudflare's Purge API](https://developers.cloudflare.com/api/resources/cache/methods/purge/) only confirms acceptance when HTTP 200 comes back with `success: true` in the JSON body. Returning `502` on failure lets your CMS retry instead of silently leaving stale pages on the edge. The field is called `purged` because `revalidatePath` has already run by then, and retrying the whole webhook is safe.
+- **Refuse to run without `REVALIDATE_SECRET`:** if the variable is missing on the server, a request with no `secret` compares `undefined` to `undefined` and gets through.
 
 ### 2. Separate browser and edge TTLs with `Cloudflare-CDN-Cache-Control`
 
