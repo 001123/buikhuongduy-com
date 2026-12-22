@@ -200,18 +200,27 @@ Có hai cách xử lý thực tế:
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 
+type CloudflarePurgeResponse = {
+  success?: boolean;
+  errors?: Array<{ code: number; message: string }>;
+};
+
 export async function POST(req: Request) {
   const { path, secret } = await req.json();
   if (secret !== process.env.REVALIDATE_SECRET) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//")) {
+    return NextResponse.json({ error: "Invalid path" }, { status: 400 });
+  }
 
   // 1. Xoá cache bên trong Next.js origin trước
+  // (Nếu dùng tag thay vì path trước khi purge CDN, gọi revalidateTag(tag, { expire: 0 }))
   revalidatePath(path);
 
   // 2. Sau đó mới purge edge cache trên Cloudflare
   const url = `https://example.com${path}`;
-  await fetch(
+  const purgeRes = await fetch(
     `https://api.cloudflare.com/client/v4/zones/${process.env.CF_ZONE_ID}/purge_cache`,
     {
       method: "POST",
@@ -223,11 +232,30 @@ export async function POST(req: Request) {
     }
   );
 
+  const purgeData = (await purgeRes
+    .json()
+    .catch(() => null)) as CloudflarePurgeResponse | null;
+
+  if (!purgeRes.ok || !purgeData?.success) {
+    return NextResponse.json(
+      {
+        revalidated: false,
+        error: "Cloudflare purge failed",
+        errors: purgeData?.errors ?? [],
+      },
+      { status: 502 }
+    );
+  }
+
   return NextResponse.json({ revalidated: true, url });
 }
 ```
 
-Thứ tự hai bước rất quan trọng: **luôn gọi `revalidatePath` / `revalidateTag` trước rồi mới purge Cloudflare**. Nếu purge Cloudflare trước, request đầu tiên tới edge có thể bắn về origin và kéo lại đúng bản cũ trước khi Next.js kịp làm mới.
+Có ba điểm dễ vấp khi viết webhook này:
+
+- **Đúng thứ tự hai bước:** luôn gọi `revalidatePath` / `revalidateTag` trước rồi mới purge Cloudflare. Nếu purge Cloudflare trước, request đầu tiên tới edge có thể bắn về origin và kéo lại đúng bản cũ trước khi Next.js kịp làm mới.
+- **Đừng dùng `revalidateTag(tag, "max")` trước khi purge CDN:** theo tài liệu [`revalidateTag`](https://nextjs.org/docs/app/api-reference/functions/revalidateTag) của Next.js 16, profile `"max"` chạy kiểu stale-while-revalidate. Request đầu tiên về origin sau khi purge vẫn nhận bản cũ trong lúc Next.js làm mới ở nền, khiến Cloudflare cache ngược lại đúng bản cũ đó thêm một vòng Edge TTL. Trong Route Handler / webhook (nơi không dùng được `updateTag`), hãy gọi `revalidateTag(tag, { expire: 0 })` để request đầu tiên chờ bản mới rồi mới trả cho Cloudflare.
+- **Kiểm tra cả `purgeRes.ok` lẫn `purgeData?.success`:** `fetch` không tự throw khi gặp 401/403/429, và theo [Cloudflare Purge API](https://developers.cloudflare.com/api/resources/cache/methods/purge/), chỉ phản hồi HTTP 200 có `success: true` trong JSON mới xác nhận yêu cầu purge được tiếp nhận. Trả `502` khi purge thất bại giúp CMS biết đường retry thay vì im lặng giữ cache cũ.
 
 ### 2. Tách Browser Cache và Edge Cache bằng `Cloudflare-CDN-Cache-Control`
 
