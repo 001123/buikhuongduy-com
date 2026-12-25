@@ -325,6 +325,45 @@ subarraySum([1, 2, 3], 3); // 2 ([1, 2] và [3])
 
 Tương tự, với bài **Two Sum IV trên BST** (cây tìm kiếm nhị phân), bạn cũng có thể dùng `Set` tra phần bù khi duyệt DFS (`O(n)` thời gian, `O(n)` bộ nhớ), hoặc dùng hai iterator inorder xuôi và ngược để mô phỏng two pointers trên BST với `O(h)` bộ nhớ (`h` là chiều cao cây).
 
+## Vài fun fact giúp nhớ lâu cách giải Two Sum
+
+Mình thấy nhớ công thức hay bị quên sau vài tuần, còn nhớ mấy góc nhìn nhỏ dưới đây thì đi phỏng vấn gần như không bao giờ lúng túng.
+
+### 1. Bắt tay từng người vs nhìn bảng điểm danh
+
+Bài brute force kiểm tra `n * (n - 1) / 2` cặp chính là bài toán "bắt tay" quen thuộc (handshake lemma): một phòng có `n` người, ai cũng bắt tay tất cả những người còn lại đúng một lần.
+
+Với `n = 50.000` ở phần đo trên, số cái bắt tay là **1.249.975.000** (gần 1,25 tỷ lần cộng). Khi đổi sang `Map`, bạn đổi luật chơi: mỗi người bước vào phòng chỉ nhìn lên bảng xem "nửa kia" của mình đã có tên chưa, chưa có thì ghi tên mình vào rồi đi tiếp. Tối đa đúng **50.000 lần nhìn bảng**, ít hơn gần **25.000 lần** so với bắt tay từng đôi một.
+
+### 2. Mẹo đổi câu hỏi từ "2 ẩn" về "1 ẩn"
+
+Khi đọc đề "tìm 2 số có tổng bằng `target`", phản xạ tự nhiên là đi ghép cặp, thế là ra ngay 2 vòng lặp.
+
+Chỉ cần đổi câu hỏi một chút: đứng ở số hiện tại `nums[i]`, bạn thực ra đang đi tìm **đúng 1 số duy nhất** đã biết trước giá trị là `target - nums[i]`. Trong DSA, hễ bài toán rút được từ "ghép 2 thứ chưa biết" xuống "kiểm tra 1 giá trị cụ thể đã xuất hiện chưa", phản xạ đầu tiên nên là **hash table (`Map` / `Set`)**. Cũng cùng mẹo này mà bạn nhận ra ngay bài `Subarray Sum Equals K` ở trên.
+
+### 3. Two pointers thực chất là đi bậc thang trên một ma trận `n × n`
+
+Nhiều người nhớ máy móc "tổng nhỏ thì tăng `left`, tổng lớn thì giảm `right`" rồi hay quên lý do nó đúng. Thử vẽ bảng tổng `nums[r] + nums[c]` của mảng đã sắp xếp `[1, 3, 4, 6, 9, 11]` (chỉ xét phần `r < c`), với `target = 13`:
+
+```
+      c=1   3   4   6   9  11
+r=1 |   .   4   5   7  10 [12]  12 < 13 -> bỏ cả hàng r=1
+r=3 |   .   .   7   9 [12][14]  14 > 13 -> bỏ cột c=11; 12 < 13 -> bỏ hàng r=3
+r=4 |   .   .   .  10 [13] 15   13 === 13 -> tìm thấy (4 + 9)
+r=6 |   .   .   .   .  15  17
+r=9 |   .   .   .   .   .  20
+```
+
+Mọi hàng đều tăng từ trái sang phải, mọi cột đều tăng từ trên xuống dưới. Bắt đầu ở góc trên bên phải `(left = 0, right = n - 1)`: tổng nhỏ hơn `13` thì mọi ô bên trái trong hàng đó còn nhỏ hơn nữa, bỏ nguyên cả hàng (`left++`). Tổng lớn hơn `13` thì mọi ô bên dưới trong cột đó còn lớn hơn nữa, bỏ nguyên cả cột (`right--`).
+
+Mỗi bước `O(1)` gạch bỏ trọn một hàng hoặc một cột, nên đi tối đa `n` bước thay vì dò hết `n²` ô. Điểm thú vị: đây cũng chính là thuật toán **staircase search** để tìm một số trong ma trận 2D đã sắp xếp theo hàng và cột (LeetCode 240). Nắm xong Two Sum có sắp xếp là bạn nắm luôn bài ma trận đó.
+
+### 4. Thêm đúng 1 số là chạm "tường" của khoa học máy tính (3SUM conjecture)
+
+Two Sum từ `O(n²)` tụt một phát xuống `O(n)` nhờ `Map`. Nhiều bạn học tới **3Sum** (`O(n²)`) sẽ tự hỏi: "dùng thêm `Map` hay cấu trúc nào đó để ép 3Sum xuống `O(n log n)` được không?".
+
+Câu trả lời ngắn gọn là **đừng cố tìm**. Trong lý thuyết độ phức tạp có một giả thuyết nổi tiếng gọi là **3SUM conjecture**: giới nghiên cứu tin rằng bài 3Sum tổng quát không có thuật toán nào chạy nhanh hơn `O(n²)` theo kiểu bậc nhỏ hơn (`O(n^(2 - ε))`). Phải tới năm 2014, Grønlund và Pettie mới chứng minh được cách giảm xuống hơi dưới `n²` một chút bằng hệ số logarit (`O(n² / (log n / log log n)^(2/3))`), vốn chỉ mang ý nghĩa lý thuyết. Vậy nên trong phỏng vấn, đưa 3Sum về `O(n²)` là bạn đã chạm trần thực tế rồi.
+
 :::advanced
 ### Tổng quát hóa lên k-Sum (`O(n^(k-1))`)
 

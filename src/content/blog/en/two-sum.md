@@ -325,6 +325,45 @@ subarraySum([1, 2, 3], 3); // 2 ([1, 2] and [3])
 
 The same split shows up in **Two Sum IV on a BST**: either traverse with DFS and a complement `Set` (`O(n)` time, `O(n)` space), or run two lazy in-order iterators (forward and reverse) to mirror two pointers in `O(h)` space, where `h` is the tree height.
 
+## A few fun facts that make Two Sum stick
+
+Formulas fade after a couple of weeks. A handful of mental pictures stick much longer, and they make reconstructing the code in an interview effortless.
+
+### 1. Handshakes in a room vs checking a sign-in sheet
+
+The `n * (n - 1) / 2` pairs in brute force are literally the classic handshake problem: `n` people in a room, each shaking hands with everyone else once.
+
+At `n = 50,000` from the benchmark above, that is **1,249,975,000** handshakes (nearly 1.25 billion additions). A `Map` changes the rules: every person walks in, checks a sign-in sheet to see if their partner has arrived yet, and writes their own name down if not. That takes at most **50,000 lookups**, almost **25,000× fewer** operations than shaking every hand.
+
+### 2. Turning two unknowns into one
+
+Hearing "find two numbers that sum to `target`" pushes your brain toward pairs, which leads straight to nested loops.
+
+Shift the question slightly: standing at `nums[i]`, you are really looking for **one specific number** whose value you already know (`target - nums[i]`). Whenever a problem shrinks from "pair two unknowns" to "have we already seen this exact value?", your first instinct should be a **hash table (`Map` / `Set`)**. That same shift immediately exposes `Subarray Sum Equals K` above.
+
+### 3. Two pointers is a staircase walk on an `n × n` matrix
+
+It is easy to memorize "sum too small, move `left++`; sum too big, move `right--`" and forget why it cannot miss an answer. Picture the addition table `nums[r] + nums[c]` for the sorted array `[1, 3, 4, 6, 9, 11]` (showing `r < c`), with `target = 13`:
+
+```
+      c=1   3   4   6   9  11
+r=1 |   .   4   5   7  10 [12]  12 < 13 -> drop row r=1
+r=3 |   .   .   7   9 [12][14]  14 > 13 -> drop col c=11; 12 < 13 -> drop row r=3
+r=4 |   .   .   .  10 [13] 15   13 === 13 -> hit (4 + 9)
+r=6 |   .   .   .   .  15  17
+r=9 |   .   .   .   .   .  20
+```
+
+Every row increases left to right, and every column increases top to bottom. Starting at the top-right corner `(left = 0, right = n - 1)`: if the sum is under `13`, everything to the left in that row is even smaller, so the entire row is gone (`left++`). If the sum exceeds `13`, everything below in that column is even larger, so the entire column is gone (`right--`).
+
+Each `O(1)` step eliminates a full row or column, so the walk finishes in at most `n` steps instead of checking `n²` cells. Better yet, this is the exact **staircase search** used to find a value in a row-and-column-sorted 2D matrix (LeetCode 240). Master sorted Two Sum and you already know that matrix problem too.
+
+### 4. Adding one more number hits a famous complexity wall (the 3SUM conjecture)
+
+Two Sum drops cleanly from `O(n²)` to `O(n)` with a `Map`. Almost everyone who moves on to **3Sum** (`O(n²)`) wonders: "can I add another `Map` or clever trick to push 3Sum down to `O(n log n)`?"
+
+Save yourself the detour. In complexity theory, the **3SUM conjecture** states that general 3Sum likely has no truly subquadratic `O(n^(2 - ε))` algorithm. It took until 2014 for Grønlund and Pettie to shave off even a polylogarithmic factor (`O(n² / (log n / log log n)^(2/3))`), a theoretical result with heavy overhead. Once your 3Sum solution runs in `O(n²)`, you are already at the practical ceiling.
+
 :::advanced
 ### Generalizing to k-Sum (`O(n^(k-1))`)
 
