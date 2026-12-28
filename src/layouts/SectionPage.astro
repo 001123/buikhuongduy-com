@@ -71,11 +71,16 @@ const docTitle = article ? (seoTitle ?? title) : [title, pageLabel, t("site.name
 const docDescription = pageLabel ? `${description} (${pageLabel})` : description;
 
 const pageTypes: Record<Section, PageType> = {
-  about: "ProfilePage",
+  about: "AboutPage",
   blog: "CollectionPage",
   contact: "ContactPage",
   search: "SearchResultsPage",
 };
+
+const defaultBreadcrumbs = !article && section !== "search"
+  ? [{ name: title, path: sectionPaths[section][lang] }]
+  : undefined;
+const resolvedBreadcrumbs = breadcrumbs ?? defaultBreadcrumbs;
 
 const kicker = t(`section.${section}Kicker`);
 const hasAside = Astro.slots.has("aside");
@@ -91,7 +96,7 @@ const hasHeaderVisual = Astro.slots.has("header-visual");
   pageType={pageTypes[section]}
   article={article}
   noindex={noindex}
-  breadcrumbs={breadcrumbs}
+  breadcrumbs={resolvedBreadcrumbs}
   itemList={itemList}
   dates={dates}
 >
@@ -151,7 +156,10 @@ const hasHeaderVisual = Astro.slots.has("header-visual");
           hasHeaderVisual && !article ? (
             <>
               <slot name="header-visual" />
-              <h1 class="text-base font-normal leading-relaxed text-pretty text-fg-secondary sm:text-[1.0625rem]">{lead}</h1>
+              <h1 class="text-[clamp(1.75rem,3.6vw,2.25rem)] font-semibold leading-[1.12] tracking-[-0.03em] text-pretty text-fg">
+                {title}
+              </h1>
+              <p class="text-base leading-relaxed text-pretty text-fg-secondary sm:text-[1.0625rem]">{lead}</p>
             </>
           ) : (
             <>

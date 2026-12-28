@@ -29,9 +29,9 @@ const exploreLinks = [
       <div class="col-span-2 space-y-4 lg:col-span-6">
         <a
           href={homePath[lang]}
-          aria-label={t("site.name")}
           class="inline-flex rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         >
+          <span class="sr-only">{t("site.name")}</span>
           <SectionPixelDecor variant="footer" />
         </a>
 
@@ -102,7 +102,7 @@ const exploreLinks = [
             <a
               href={cvUrl}
               target="_blank"
-              rel="noopener"
+              rel="noopener me"
               class="inline-flex items-center gap-2 text-fg-secondary transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <ContactIcon name="cv" class="size-3.5 shrink-0 opacity-80" />

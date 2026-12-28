@@ -1,8 +1,16 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import Home from "../../components/Home.astro";
+import { gitDates } from "../../lib/git-dates";
+
+const dates = gitDates([
+  "src/components/Home.astro",
+  "src/data/profile.ts",
+  "src/data/projects.ts",
+  "src/data/experience.ts",
+]);
 ---
 
-<Layout>
+<Layout pageType="ProfilePage" dates={dates}>
   <Home />
 </Layout>

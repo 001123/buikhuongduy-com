@@ -4,7 +4,7 @@ import type { PageDates } from "./git-dates";
 export { serializeJsonForScript } from "./json";
 
 /** schema.org type of the page itself. */
-export type PageType = "WebPage" | "ProfilePage" | "ContactPage" | "CollectionPage" | "SearchResultsPage";
+export type PageType = "WebPage" | "ProfilePage" | "AboutPage" | "ContactPage" | "CollectionPage" | "SearchResultsPage";
 
 export interface ArticleMeta {
   headline: string;
@@ -74,26 +74,36 @@ export function structuredData(input: StructuredDataInput) {
   const person = {
     "@type": "Person",
     "@id": personId,
+    identifier: "buikhuongduy",
     name: ui.vi["site.name"],
-    alternateName: ui.en["site.name"],
+    alternateName: [ui.en["site.name"], "buikhuongduy", "Timi"],
+    givenName: "Duy",
+    additionalName: "Khương",
+    familyName: "Bùi",
     jobTitle: t["seo.jobTitle"],
     description: t["site.description"],
-    // One canonical profile URL in every language, so the entity and `author` resolve to the same page.
-    url: abs(sectionPaths.about[defaultLang]),
+    // One canonical profile URL at the root domain so the entity and `author` resolve to the homepage.
+    url: abs(homePath[defaultLang]),
     image: avatar.href,
     email: `mailto:${email}`,
     nationality: { "@type": "Country", name: "Vietnam" },
     knowsLanguage: (Object.keys(languages) as Lang[]).map((l) => locales[l].bcp47),
     knowsAbout: ["Full-stack engineering", "Front-end engineering", "React", "Next.js", "Node.js", "TypeScript", "GraphQL", "AI agents", "DevOps", "Kubernetes"],
-    sameAs: [...socials.map((s) => s.href), cvUrl, "https://kd.io.vn/", "https://github.com/kd-labs-io"],
+    sameAs: [...socials.map((s) => s.href), cvUrl],
     worksFor: { "@id": kdLabs["@id"] },
     homeLocation: {
       "@type": "Place",
       name: "Ho Chi Minh City, Vietnam",
       address: { "@type": "PostalAddress", addressLocality: "Ho Chi Minh City", addressCountry: "VN" },
     },
-    // Past employers, matching the experience list on the About page and the CV.
-    alumniOf: ["AFD", "10X / Saladin", "Hello Health Group", "Sutrix Group", "Maple Studio"].map((name) => ({ "@type": "Organization", name })),
+    // Education and past employers, matching the About page and CV.
+    alumniOf: [
+      { "@type": "EducationalOrganization", name: "VTC Academy" },
+      ...["AFD", "10X / Saladin", "Hello Health Group", "Sutrix Group", "Maple Studio"].map((name) => ({
+        "@type": "Organization",
+        name,
+      })),
+    ],
     subjectOf: {
       "@type": "DigitalDocument",
       name: `${ui.en["site.name"]} CV`,
@@ -107,7 +117,7 @@ export function structuredData(input: StructuredDataInput) {
     "@id": websiteId,
     url: abs("/"),
     name: ui.vi["site.name"],
-    alternateName: ui.en["site.name"],
+    alternateName: [ui.en["site.name"], site.hostname],
     description: t["site.description"],
     inLanguage: (Object.keys(languages) as Lang[]).map((l) => locales[l].bcp47),
     publisher: { "@id": personId },

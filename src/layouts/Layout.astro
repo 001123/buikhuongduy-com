@@ -18,7 +18,7 @@ interface Props {
   alternates?: Partial<Record<Lang, string>>;
   /** Languages that have a real translation of this page (for hreflang). Defaults to `alternates`. */
   translations?: Partial<Record<Lang, string>>;
-  /** schema.org type of this page. Only the About pages are `ProfilePage`. */
+  /** schema.org type of this page. The home pages are `ProfilePage`. */
   pageType?: PageType;
   /** Set on blog posts to emit article metadata. */
   article?: ArticleMeta;
