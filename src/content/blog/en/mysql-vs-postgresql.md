@@ -204,7 +204,9 @@ That convergence unlocks a workflow that matters a lot in the era of coding agen
 
 For years, the two fair critiques of PostgreSQL were table bloat management and the memory cost of its process-per-connection model.
 
-Bloat and I/O already saw major breakthroughs across the last two releases: Async I/O in version 18, followed by `REPACK (CONCURRENTLY)`, auto-scaling I/O workers, and parallel index autovacuum in version 19. Looking toward **PostgreSQL 20** (planned for September 2027) and beyond, core hackers are actively pushing **multithreading** forward (migrating global state into thread-local session state, tracked on the [PostgreSQL Multithreading wiki](https://wiki.postgresql.org/wiki/Multithreading)) to chip away at high-connection overhead over time.
+Bloat and I/O already saw major breakthroughs across the last two releases: Async I/O in version 18, followed by `REPACK (CONCURRENTLY)`, auto-scaling I/O workers, and parallel index autovacuum in version 19. Looking toward **PostgreSQL 20** (planned for September 2027) and beyond, core hackers are actively pushing **multithreading** forward (migrating global state into thread-local session state, tracked on the [PostgreSQL Multithreading wiki](https://wiki.postgresql.org/wiki/Multithreading)).
+
+To be clear, PostgreSQL already uses all CPU cores today through its **multi-process** design, where each connection and parallel query worker runs in its own single-threaded OS process. Moving to multithreading aims to lower per-connection RAM, share session caches more easily, and reduce context-switching overhead when a server handles thousands of concurrent connections.
 
 Just as important, all of that progress happens under community governance and a permissive license. You get steady annual majors (plus bimonthly minor security updates starting in 2027) with very little risk of a single vendor locking new core capabilities behind an Enterprise tier. For a database choice that typically stays with a product for five to ten years, that long-term trajectory carries real weight.
 

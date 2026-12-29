@@ -204,7 +204,9 @@ Sự hội tụ này kéo theo một lợi thế rất cụ thể trong thời �
 
 Hai lời chê lớn nhất dành cho PostgreSQL suốt nhiều năm là chuyện dọn bloat và chi phí mô hình process-per-connection.
 
-Mảng bloat và I/O đã thay đổi rõ rệt qua hai bản gần nhất: Async I/O ở bản 18, tiếp nối bằng `REPACK (CONCURRENTLY)`, auto-scaling I/O worker và autovacuum index song song ở bản 19. Nhìn xa hơn tới **PostgreSQL 20** (dự kiến tháng 9/2027) và các bản kế tiếp, nhóm phát triển lõi đang triển khai lộ trình **multithreading** (chuyển dần các biến toàn cục sang trạng thái thread-local theo từng phiên, được theo dõi công khai trên [PostgreSQL Multithreading wiki](https://wiki.postgresql.org/wiki/Multithreading)) để từng bước gỡ bỏ rào cản bộ nhớ khi mở hàng nghìn kết nối đồng thời.
+Mảng bloat và I/O đã thay đổi rõ rệt qua hai bản gần nhất: Async I/O ở bản 18, tiếp nối bằng `REPACK (CONCURRENTLY)`, auto-scaling I/O worker và autovacuum index song song ở bản 19. Nhìn xa hơn tới **PostgreSQL 20** (dự kiến tháng 9/2027) và các bản kế tiếp, nhóm phát triển lõi đang triển khai lộ trình **multithreading** (chuyển dần các biến toàn cục sang trạng thái thread-local theo từng phiên, được theo dõi công khai trên [PostgreSQL Multithreading wiki](https://wiki.postgresql.org/wiki/Multithreading)).
+
+Nói rõ thêm để tránh hiểu nhầm: PostgreSQL hiện vẫn tận dụng đủ đa nhân CPU nhờ kiến trúc **multi-process** (mỗi kết nối và mỗi parallel query worker là một OS process đơn luồng riêng). Mục tiêu của multithreading là giảm lượng RAM trên từng kết nối, chia sẻ cache giữa các session và cắt bớt chi phí context switch khi server mở hàng nghìn kết nối đồng thời.
 
 Quan trọng hơn, toàn bộ tiến trình đó diễn ra dưới mô hình cộng đồng và giấy phép mở thoáng. Bạn nhận được tốc độ cải tiến đều đặn mỗi năm một bản major (cùng lịch vá minor 2 tháng/lần từ 2027) mà ít phải lo kịch bản một công ty duy nhất giữ tính năng quan trọng sau tường phí Enterprise. Với một quyết định hạ tầng thường sống cùng sản phẩm 5–10 năm, đó là điểm cộng rất nặng ký.
 
