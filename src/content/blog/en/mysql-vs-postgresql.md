@@ -181,6 +181,33 @@ Both databases scale to massive production workloads, using different operationa
 - **Horizontal sharding.** If your write load outgrows a single primary, MySQL has **Vitess**, proven at massive scale at YouTube, Slack, and GitHub. PostgreSQL counters with **Citus** and a fast-growing cloud-native storage tier (Neon, Aurora, AlloyDB).
 - **Performance reality check.** Skip synthetic one-number benchmarks. For most web apps, schema design, proper indexing, query shape, buffer memory, and NVMe I/O matter far more than the database brand. Where engine characteristics do show up in 2026: InnoDB remains very clean for simple primary-key OLTP and hot-row updates without vacuum overhead; PostgreSQL pulls ahead on deep joins, analytics, `jsonb` filtering, specialized index types, and heavy mixed read/write concurrency. If complex joins are slow on MySQL 9.7, benchmark with the Hypergraph Optimizer enabled before considering a full engine switch.
 
+## PostgreSQL's extensibility and where its ecosystem is heading
+
+If you only compare day-one CRUD queries, MySQL 9.7 and PostgreSQL 19 look closer than ever. Where PostgreSQL pulls ahead over a 3–5 year horizon is headroom: what happens when a product outgrows plain tables and starts needing search, analytics, or AI-agent workflows.
+
+### One engine covering more workloads through extensions
+
+PostgreSQL lets extensions hook deep into custom data types, index access methods, and query execution. Teams used to spin up two or three extra datastores shortly after MVP (one for search, one for vectors, another for reporting). With Postgres in late 2026, `CREATE EXTENSION` lets you postpone that operational sprawl for years:
+
+- **Established domain extensions:** `pgvector` for semantic search, `PostGIS` for geospatial queries, and `TimescaleDB` for time-series data.
+- **The 2025–2026 analytics and lakehouse wave:** `pg_duckdb` (MIT-licensed, v1.0 production-ready since September 2025, in public preview on Azure Database for PostgreSQL) embeds DuckDB's vectorized columnar engine inside Postgres so you can run analytical queries without copying tables out. `pg_lake` (Apache-2.0, open-sourced by Snowflake from Crunchy Data Warehouse in late 2025) writes transactional Apache Iceberg tables and queries Parquet, CSV, and JSON in object storage directly with SQL. In September 2026, Amazon Aurora PostgreSQL shipped native Iceberg and Parquet querying powered by an embedded DuckDB engine too.
+
+You should still move heavy multi-terabyte warehouse workloads off your primary OLTP node. Even so, keeping standard Postgres SQL as the front door into an Iceberg lakehouse saves small and mid-sized teams months of brittle ETL glue.
+
+### Cloud investment and AI-agent infrastructure converging on Postgres
+
+Another practical signal when making a multi-year infrastructure bet is where major data platforms are putting their engineering budget. Across 2025–2026, **Databricks** acquired **Neon** to build **Lakebase** (serverless Postgres with separated compute and object storage that scales to zero), **Snowflake** acquired **Crunchy Data** to back Snowflake Postgres and `pg_lake`, and even **PlanetScale** (long synonymous with MySQL and Vitess) added PostgreSQL support.
+
+That convergence unlocks a workflow that matters a lot in the era of coding agents and automated CI: **copy-on-write database branching**. On Neon / Lakebase or Supabase, an agent or test pipeline can spin up an isolated branch with full schema, realistic data, and roles in seconds, run a risky migration or agent task, and discard the branch while speaking 100% standard open-source Postgres SQL. As new cloud platforms standardize around the Postgres wire protocol, apps built on Postgres inherit new tooling and hosting competition without rewriting application code.
+
+### Core engineering actively closing its classic gaps
+
+For years, the two fair critiques of PostgreSQL were table bloat management and the memory cost of its process-per-connection model.
+
+Bloat and I/O already saw major breakthroughs across the last two releases: Async I/O in version 18, followed by `REPACK (CONCURRENTLY)`, auto-scaling I/O workers, and parallel index autovacuum in version 19. Looking toward **PostgreSQL 20** (planned for September 2027) and beyond, core hackers are actively pushing **multithreading** forward (migrating global state into thread-local session state, tracked on the [PostgreSQL Multithreading wiki](https://wiki.postgresql.org/wiki/Multithreading)) to chip away at high-connection overhead over time.
+
+Just as important, all of that progress happens under community governance and a permissive license. You get steady annual majors (plus bimonthly minor security updates starting in 2027) with very little risk of a single vendor locking new core capabilities behind an Enterprise tier. For a database choice that typically stays with a product for five to ten years, that long-term trajectory carries real weight.
+
 ## Which one should you pick?
 
 Here is the quick decision flow I use when starting a new project:
@@ -211,4 +238,4 @@ Mapped to common real-world situations:
 
 That last row is worth emphasizing. If your production system is sitting on MySQL 8.0 (EOL since April 2026) and runs smoothly, upgrading to MySQL 8.4 LTS or 9.7 LTS almost always beats a risky cross-engine migration to PostgreSQL. On the other hand, if you are starting from a blank slate in late 2026 with no MySQL ecosystem ties, **PostgreSQL** is the easiest default to recommend.
 
-Sources: [MySQL 9.7 Release Notes](https://dev.mysql.com/doc/relnotes/mysql/9.7/en/), [Oracle MySQL Blog on 9.7 Community](https://blogs.oracle.com/mysql/mysql-9-7-is-out-and-the-community-wins), [MySQL 26.10 GA announcement](https://blogs.oracle.com/mysql/mysql-26-10-is-here), [MySQL Vector Indexes engineering update (Nov 2026)](https://blogs.oracle.com/mysql/mysql-development-as-it-happens-part-2-vector-indexes), [Percona Server 9.7 Vector Search](https://www.percona.com/blog/introducing-vector-search-in-percona-server-for-mysql/), [PostgreSQL 19 release announcement](https://www.postgresql.org/about/news/postgresql-19-released-3449/), [PostgreSQL bimonthly minor release schedule](https://www.postgresql.org/about/news/changes-to-the-postgresql-minor-release-schedule-3482/), and [Stack Overflow Developer Survey 2026](https://survey.stackoverflow.co/2026/technology).
+Sources: [MySQL 9.7 Release Notes](https://dev.mysql.com/doc/relnotes/mysql/9.7/en/), [Oracle MySQL Blog on 9.7 Community](https://blogs.oracle.com/mysql/mysql-9-7-is-out-and-the-community-wins), [MySQL 26.10 GA announcement](https://blogs.oracle.com/mysql/mysql-26-10-is-here), [MySQL Vector Indexes engineering update (Nov 2026)](https://blogs.oracle.com/mysql/mysql-development-as-it-happens-part-2-vector-indexes), [Percona Server 9.7 Vector Search](https://www.percona.com/blog/introducing-vector-search-in-percona-server-for-mysql/), [PostgreSQL 19 release announcement](https://www.postgresql.org/about/news/postgresql-19-released-3449/), [PostgreSQL bimonthly minor release schedule](https://www.postgresql.org/about/news/changes-to-the-postgresql-minor-release-schedule-3482/), [PostgreSQL Roadmap](https://www.postgresql.org/developer/roadmap/), [PostgreSQL Multithreading wiki](https://wiki.postgresql.org/wiki/Multithreading), [Amazon Aurora PostgreSQL Iceberg & Parquet](https://aws.amazon.com/blogs/aws/amazon-aurora-postgresql-now-supports-direct-querying-of-apache-iceberg-and-parquet-data-in-your-data-lake/), [ClickHouse Postgres analytics extensions overview (2026)](https://clickhouse.com/resources/engineering/best-postgres-extensions-for-analytics-2026), and [Stack Overflow Developer Survey 2026](https://survey.stackoverflow.co/2026/technology).
